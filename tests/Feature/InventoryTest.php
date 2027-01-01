@@ -77,6 +77,17 @@ class InventoryTest extends TestCase
         $this->assertCount(0, Inventory::out());
     }
 
+    public function test_the_same_visit_sent_twice_is_counted_once(): void
+    {
+        $this->as('store');
+        $a = $this->item();
+        $who = ['name' => 'Ann', 'token' => str_repeat('a1', 20)];
+        $this->log('out', $who, [['id' => $a->id, 'qty' => 99]])->assertStatus(422);
+        $first = $this->log('out', $who, [['id' => $a->id, 'qty' => 2]])->assertOk()->json('go');
+        $this->assertSame($first, $this->log('out', $who, [['id' => $a->id, 'qty' => 2]])->assertOk()->json('go'));
+        $this->assertSame([8.0, 1], [$a->refresh()->quantity, InventorySlip::count()]);
+    }
+
     public function test_a_failed_visit_changes_nothing(): void
     {
         $this->as('store');

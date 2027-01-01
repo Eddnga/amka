@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\{InventoryItem, InventoryMovement, InventoryRequest, InventorySlip, User};
 use App\Support\Inventory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{Cache, DB};
 use Illuminate\Validation\{Rule, ValidationException};
 
 class InventoryController extends Controller
@@ -145,15 +145,32 @@ class InventoryController extends Controller
     public function log(Request $request)
     {
         $d = $request->validate([
+            'token' => ['nullable', 'regex:/^[a-f0-9]{40}$/'],
             'direction' => ['required', 'in:out,back'], 'person_id' => ['nullable', 'integer', 'exists:users,id'], 'name' => ['nullable', 'required_without:person_id', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:40'], 'note' => ['nullable', 'string', 'max:300'], 'signature' => ['nullable', 'string', 'max:300000'],
             'lines' => ['required', 'array', 'min:1', 'max:60'], 'lines.*.id' => ['required', 'integer', 'distinct'], 'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:99999'], 'lines.*.due' => ['nullable', 'date', 'after_or_equal:today'],
         ], ['name.required_without' => 'Say who it is.', 'lines.required' => 'Add at least one item.', 'lines.*.due.after_or_equal' => 'The due date has already passed.']);
-        $slip = Inventory::desk($d['direction'], $d, $d['lines']);
+        $slip = isset($d['token']) ? $this->once($d['token'], $d) : Inventory::desk($d['direction'], $d, $d['lines']);
 
         return $request->expectsJson()
             ? response()->json(['go' => route('admin.inventory.desk', ['done' => $slip->number])])
             : back()->with('status', "{$slip->number} saved.");
+    }
+
+    /** The same visit sent twice (double tap, lost answer) gives back the first slip instead of counting again */
+    private function once(string $token, array $d): InventorySlip
+    {
+        $key = 'desk:' . auth()->id() . ':' . $token;
+
+        return Cache::lock($key . ':lock', 30)->block(15, function () use ($key, $d) {
+            if ($slip = InventorySlip::find(Cache::get($key))) {
+                return $slip;
+            }
+            $slip = Inventory::desk($d['direction'], $d, $d['lines']);
+            Cache::put($key, $slip->id, now()->addDay());
+
+            return $slip;
+        });
     }
 
     public function slip(InventorySlip $slip)

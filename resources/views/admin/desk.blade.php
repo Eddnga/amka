@@ -19,4 +19,4 @@
 </div>
 <script type="application/json" id="deskdata">{!! json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endsection
-@push('scripts')<script src="{{ asset('js/desk.js') }}?v={{ @filemtime(public_path('js/desk.js')) }}"></script>@endpush
+@push('scripts')<script src="{{ asset('js/send.js') }}?v={{ @filemtime(public_path('js/send.js')) }}"></script><script src="{{ asset('js/desk.js') }}?v={{ @filemtime(public_path('js/desk.js')) }}"></script>@endpush

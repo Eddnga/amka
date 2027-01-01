@@ -25,8 +25,9 @@
 </div>
 <dialog id="done"><div class="body" style="text-align:center;padding:30px"><h2 style="font-size:26px">Sale complete</h2><p id="dtext" style="font-size:19px"></p><p class="change" id="dchange" style="font-size:30px"></p><a class="btn alt" id="dprint" target="_blank">Print receipt</a><button class="btn big" id="dnext" style="min-height:58px">Next sale</button></div></dialog>
 <script id="data" type="application/json">{!! json_encode($items, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<script src="{{ asset('js/send.js') }}?v={{ @filemtime(public_path('js/send.js')) }}"></script>
 <script>
-const $=i=>document.getElementById(i),URLSELL=@json(route('admin.pos.sell')),NONE=@json(asset('images/mark.png')),CSRF=document.querySelector('[name=csrf-token]').content;
+const $=i=>document.getElementById(i),URLSELL=@json(route('admin.pos.sell')),NONE=@json(asset('images/mark.png'));
 let items=JSON.parse($('data').textContent),cat='',method='cash',busy=false,token,cart=new Map();
 const fmt=n=>'KSh '+(Math.round(n*100)/100).toLocaleString('en-KE'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const newToken=()=>token=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -57,12 +58,10 @@ $('reff').style.display='none';
 $('clear').onclick=()=>{if(cart.size&&confirm('Clear this sale?')){cart.clear();newToken();tiles();sale()}};
 $('cartbar').onclick=()=>{$('till').classList.add('open');$('back').hidden=false};$('back').onclick=()=>$('till').classList.remove('open');
 $('sell').onclick=async()=>{busy=true;money();$('sell').textContent='Saving…';$('err').hidden=true;
-  try{const r=await fetch(URLSELL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':CSRF},body:JSON.stringify({token,items:[...cart].map(([id,qty])=>({id,qty})),discount:+$('discount').value||0,method,reference:$('ref').value.trim()||null,cash:method==='cash'?+$('cash').value:null,customer:$('customer').value||null,phone:$('phone').value||null})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(r.status===419||r.status===401?'You were signed out. Refresh the page and sign in; this sale is kept.':d.message||'The sale was not saved. Try again.');
+  try{const d=await send(URLSELL,{token,items:[...cart].map(([id,qty])=>({id,qty})),discount:+$('discount').value||0,method,reference:$('ref').value.trim()||null,cash:method==='cash'?+$('cash').value:null,customer:$('customer').value||null,phone:$('phone').value||null});
     items=d.items;cart.clear();newToken();$('dtext').textContent=d.number+', '+fmt(d.total);$('dchange').textContent=d.change>0?'Change: '+fmt(d.change):'';$('dprint').href=d.receipt+'?print=1';
     ['cash','ref','discount','customer','phone','find'].forEach(i=>$(i).value='');tiles();sale();$('done').showModal();$('dnext').focus()}
-  catch(e){$('err').textContent=e instanceof TypeError?'No connection. Check the internet and press Complete sale again; it will not be charged twice.':e.message;$('err').hidden=false}
+  catch(e){$('err').textContent=e.message;$('err').hidden=false}
   busy=false;$('sell').textContent='Complete sale';money()};
 $('dnext').onclick=()=>{$('done').close();$('till').classList.remove('open');$('find').focus()};
 tiles();sale();

@@ -2,6 +2,8 @@
 (() => {
   const $ = id => document.getElementById(id), root = $('desk'), D = JSON.parse($('deskdata').textContent);
   let mode = 'out', who = null, lines = [], signed = false, first = +root.dataset.start;
+  // One number for this visit, so pressing Save twice never counts it twice
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => b.toString(16).padStart(2, '0')).join('');
   const n = v => String(Math.round(v * 100) / 100);
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const has = (s, q) => String(s || '').toLowerCase().includes(q);
@@ -114,15 +116,10 @@
     const b = $('save'); b.disabled = true; $('oops').hidden = true;
     const fail = m => { $('oops').textContent = m; $('oops').hidden = false; b.disabled = false; };
     try {
-      const r = await fetch(root.dataset.url, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
-        body: JSON.stringify({ direction: mode, person_id: who.person || null, name: who.name, phone: $('phone').value, note: $('note').value, signature: signed ? pad.toDataURL('image/png') : null,
-          lines: lines.filter(l => l.qty > 0).map(l => ({ id: l.id, qty: l.qty, due: l.due || null })) }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.go) return location.assign(j.go);
-      fail(r.status === 419 ? 'You were signed out. Refresh the page and sign in again.' : Object.values(j.errors || {})[0]?.[0] || j.message || 'It was not saved. Try again.');
-    } catch { fail('No connection. Nothing was saved. Try again.'); }
+      const d = await send(root.dataset.url, { token, direction: mode, person_id: who.person || null, name: who.name, phone: $('phone').value, note: $('note').value, signature: signed ? pad.toDataURL('image/png') : null,
+        lines: lines.filter(l => l.qty > 0).map(l => ({ id: l.id, qty: l.qty, due: l.due || null })) });
+      location.assign(d.go);
+    } catch (e) { fail(e.message); }
   };
   draw();
 })();
