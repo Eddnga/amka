@@ -2,8 +2,8 @@
 @section('title', 'Your basket | ' . $c->shop_name)
 @push('head')<meta name="robots" content="noindex">@endpush
 @section('content')
-<div class="wrap" style="padding-block:40px clamp(64px,8vw,112px)">
-<h1 style="font-size:clamp(38px,5vw,68px);margin-bottom:28px">Your basket</h1>
+<div class="wrap sec last">
+<h1 style="margin-bottom:22px">Your basket</h1>
 @if (! $lines)
     <div class="empty" style="padding-top:12px"><p>There is nothing in it yet.</p><a class="btn" href="{{ route('shop') }}">Shop the collection</a></div>
 @else
@@ -14,7 +14,7 @@
             <div class="ph">@if ($v->product->photo())<img src="{{ $v->product->photo() }}" alt="">@else<img class="none" src="{{ asset('images/mark.png') }}" alt="">@endif</div>
             <div><h3><a href="{{ route('product', $v->product) }}" style="color:inherit;text-decoration:none">{{ $v->label() }}</a></h3>
                 <form class="qty" method="post" action="{{ route('basket.update') }}">@csrf<input type="hidden" name="variant" value="{{ $v->id }}">
-                    <input type="number" name="qty" value="{{ $n }}" min="0" max="{{ \App\Support\Cart::limit($v) }}" aria-label="Quantity of {{ $v->label() }}" onchange="this.form.submit()"><noscript><button class="link">Update</button></noscript>
+                    <input class="num" type="number" name="qty" value="{{ $n }}" min="0" max="{{ \App\Support\Cart::limit($v) }}" aria-label="Quantity of {{ $v->label() }}" onchange="this.form.submit()"><noscript><button class="link">Update</button></noscript>
                     <button class="link" onclick="this.form.qty.value=0">Remove</button></form></div>
             <b>{{ money($v->amount() * $n) }}</b>
         </div>
@@ -36,8 +36,8 @@
         <label class="field" id="addr">Delivery address<input name="address" value="{{ old('address') }}" maxlength="300" autocomplete="street-address" placeholder="Town, estate or street, building"></label>
         <label class="field">Anything we should know?<textarea name="note" maxlength="1000" placeholder="Colour, size, date you need it">{{ old('note') }}</textarea></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        @if ($c->whatsappUrl())<button class="btn" name="via" value="whatsapp">Order on WhatsApp</button>@endif
-        <button class="btn line" name="via" value="email">Order by email</button>
+        @if ($c->whatsappUrl())<button class="btn wa" name="via" value="whatsapp">Order on WhatsApp</button>@endif
+        <button class="btn ghost" name="via" value="email">Order by email</button>
     </form>
 </div>
 @endif

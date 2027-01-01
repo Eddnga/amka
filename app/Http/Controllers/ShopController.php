@@ -10,12 +10,24 @@ class ShopController extends Controller
     public function home()
     {
         $live = Product::live()->with('variants');
+        $newest = (clone $live)->latest('id')->take(8)->get();
         $featured = (clone $live)->where('featured', true)->orderBy('sort')->latest('id')->take(8)->get();
 
         return view('site.home', [
             'featured' => $featured->isNotEmpty() ? $featured : $live->orderBy('sort')->latest('id')->take(8)->get(),
+            'offers' => (clone $live)->whereColumn('old_price', '>', 'price')->latest('id')->take(4)->get(),
+            'newest' => Product::live()->count() > 8 ? $newest : collect(),
+            'heroes' => (clone $live)->orderByDesc('featured')->orderBy('sort')->get()->filter(fn ($p) => $p->photo())->take(3)->values(),
             'categories' => $this->categories(),
         ]);
+    }
+
+    /** Hearts are kept on the visitor's own phone; this page just shows the ones it asks for */
+    public function saved(Request $request)
+    {
+        $ids = collect(explode(',', (string) $request->query('ids')))->filter(fn ($i) => ctype_digit($i))->unique()->take(60);
+
+        return view('site.saved', ['products' => Product::live()->with('variants')->findMany($ids), 'asked' => $request->has('ids')]);
     }
 
     public function index(Request $request)
@@ -61,6 +73,7 @@ class ShopController extends Controller
     private function categories()
     {
         return Category::whereHas('products', fn ($q) => $q->where('published', true))
-            ->withCount(['products' => fn ($q) => $q->where('published', true)])->orderBy('sort')->orderBy('name')->get();
+            ->withCount(['products' => fn ($q) => $q->where('published', true)])
+            ->with(['products' => fn ($q) => $q->where('published', true)->orderByDesc('featured')->orderBy('sort')])->orderBy('sort')->orderBy('name')->get();
     }
 }

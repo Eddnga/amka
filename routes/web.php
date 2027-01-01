@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 /* The shop */
 Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('shop', [ShopController::class, 'index'])->name('shop');
+Route::get('saved', [ShopController::class, 'saved'])->name('saved');
 Route::get('product/{product}', [ShopController::class, 'show'])->name('product');
 Route::get('sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [ShopController::class, 'robots']);
@@ -40,11 +41,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('orders/{order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
         });
 
-        Route::middleware('role:production')->group(function () {
-            Route::resource('products', ProductController::class)->except('show');
-            Route::post('variants/{variant}/stock', [ProductController::class, 'stock'])->name('variants.stock');
+        // Words and pictures: editors can do these, but not prices, stock or recipes
+        Route::middleware('role:editor')->group(function () {
+            Route::get('content', [ContentController::class, 'edit'])->name('content');
+            Route::post('content', [ContentController::class, 'update'])->name('content.update');
+            Route::put('products/{product}/words', [ProductController::class, 'words'])->name('products.words');
+        });
+        Route::middleware('role:editor,production')->group(function () {
+            Route::get('products', [ProductController::class, 'index'])->name('products.index');
+            Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
             Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
             Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        });
+
+        Route::middleware('role:production')->group(function () {
+            Route::resource('products', ProductController::class)->except('show', 'index', 'edit');
+            Route::post('variants/{variant}/stock', [ProductController::class, 'stock'])->name('variants.stock');
             Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
             Route::get('materials', [MaterialController::class, 'index'])->name('materials');
@@ -72,8 +84,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
             Route::get('reports', [ReportController::class, 'index'])->name('reports');
             Route::get('reports/sales.csv', [ReportController::class, 'csv'])->name('reports.csv');
-            Route::get('content', [ContentController::class, 'edit'])->name('content');
-            Route::post('content', [ContentController::class, 'update'])->name('content.update');
             Route::get('people', [UserController::class, 'index'])->name('users');
             Route::post('people', [UserController::class, 'store'])->name('users.store');
             Route::put('people/{user}', [UserController::class, 'update'])->name('users.update');

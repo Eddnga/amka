@@ -57,6 +57,41 @@ class ProductController extends Controller
         return back()->with('status', $variant->label() . ' now has ' . qty($variant->stock) . ' in stock.');
     }
 
+    /** An editor's save: only what customers read and see */
+    public function words(Request $request, Product $product)
+    {
+        $data = $request->validate(self::wordRules(), [], ['photos.*' => 'photo']);
+        [$photos, $gone] = $this->photos($request, $product);
+        $product->update(collect($data)->only('name', 'category_id', 'summary', 'description', 'materials_care')->all() + ['photos' => $photos, 'featured' => $request->boolean('featured')]);
+        array_map(Media::delete(...), $gone);
+
+        return back()->with('status', 'Saved. The shop shows it now.');
+    }
+
+    private static function wordRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:160'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'summary' => ['nullable', 'string', 'max:300'],
+            'description' => ['nullable', 'string', 'max:10000'],
+            'materials_care' => ['nullable', 'string', 'max:500'],
+            'photos' => ['nullable', 'array', 'max:8'],
+            'photos.*' => array_slice(Media::RULE, 1),
+            'keep' => ['nullable', 'array'], 'keep.*' => ['string'],
+        ];
+    }
+
+    /** Photos: the ones kept, in their order, then the new ones. Returns [photos, removed] */
+    private function photos(Request $request, Product $product): array
+    {
+        $old = $product->photos ?? [];
+        $keep = array_values(array_intersect($request->input('keep', []), $old));
+        $new = array_map(fn ($f) => Media::store($f, 'products'), $request->file('photos', []));
+
+        return [array_merge($keep, $new), array_diff($old, $keep)];
+    }
+
     private function form(Product $product)
     {
         return view('admin.product', ['product' => $product, 'categories' => Category::orderBy('sort')->orderBy('name')->get(), 'materials' => Material::orderBy('name')->get()]);
@@ -65,18 +100,11 @@ class ProductController extends Controller
     private function save(Request $request, Product $product)
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'summary' => ['nullable', 'string', 'max:300'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'materials_care' => ['nullable', 'string', 'max:500'],
+            ...self::wordRules(),
             'price' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'old_price' => ['nullable', 'numeric', 'gt:price', 'max:99999999'],
             'low_stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'photos' => ['nullable', 'array', 'max:8'],
-            'photos.*' => array_slice(Media::RULE, 1),
-            'keep' => ['nullable', 'array'], 'keep.*' => ['string'],
             'variants' => ['required', 'array', 'min:1', 'max:40'],
             'variants.*.id' => ['nullable', 'integer'],
             'variants.*.name' => ['nullable', 'string', 'max:80'],
@@ -88,15 +116,12 @@ class ProductController extends Controller
         ], ['old_price.gt' => 'The old price must be higher than the price now.', 'recipe.*.qty.required_with' => 'Say how much of each material one piece needs.'], ['photos.*' => 'photo', 'variants.*.sku' => 'code']);
 
         DB::transaction(function () use ($request, $product, $data) {
-            // Photos: the ones kept, in their order, then the new ones
-            $old = $product->photos ?? [];
-            $keep = array_values(array_intersect($data['keep'] ?? [], $old));
-            $new = array_map(fn ($f) => Media::store($f, 'products'), $request->file('photos', []));
+            [$photos, $gone] = $this->photos($request, $product);
             $product->fill(collect($data)->only('name', 'category_id', 'summary', 'description', 'materials_care', 'price', 'old_price', 'low_stock')->all() + ['sort' => $data['sort'] ?? 0]);
-            $product->fill(['photos' => array_merge($keep, $new), 'published' => $request->boolean('published'), 'featured' => $request->boolean('featured'), 'made_to_order' => $request->boolean('made_to_order')]);
+            $product->fill(['photos' => $photos, 'published' => $request->boolean('published'), 'featured' => $request->boolean('featured'), 'made_to_order' => $request->boolean('made_to_order')]);
             $product->slug ??= Product::uniqueSlug($data['name']);
             $product->save();
-            array_map(Media::delete(...), array_diff($old, $keep));
+            array_map(Media::delete(...), $gone);
 
             $seen = [];
             foreach (array_values($data['variants']) as $i => $row) {

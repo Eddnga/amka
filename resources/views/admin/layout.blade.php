@@ -11,8 +11,8 @@
     $new = $u->can_do('cashier') ? \App\Models\Order::where('status', 'new')->count() : 0;
     $nav = [
         ['admin.home', 'Today', 'home', []], ['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']],
-        ['admin.products.index', 'Products', 'box', ['production']], ['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'briefcase', ['production']],
-        ['admin.trace', 'Trace', 'search', ['production']], ['admin.reports', 'Reports', 'chart', ['admin']], ['admin.content', 'Shop content', 'type', ['admin']], ['admin.users', 'People', 'users', ['admin']],
+        ['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'briefcase', ['production']],
+        ['admin.trace', 'Trace', 'search', ['production']], ['admin.reports', 'Reports', 'chart', ['admin']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.users', 'People', 'users', ['admin']],
     ];
 @endphp
 <div class="app">

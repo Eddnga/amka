@@ -22,7 +22,7 @@ class DemoSeeder extends Seeder
             return;
         }
         $this->call(DatabaseSeeder::class);
-        foreach ([['Demo Admin', 'admin@demo.test', 'admin'], ['Demo Production', 'production@demo.test', 'production'], ['Demo Cashier', 'cashier@demo.test', 'cashier']] as [$n, $e, $r]) {
+        foreach ([['Demo Admin', 'admin@demo.test', 'admin'], ['Demo Production', 'production@demo.test', 'production'], ['Demo Cashier', 'cashier@demo.test', 'cashier'], ['Demo Editor', 'editor@demo.test', 'editor']] as [$n, $e, $r]) {
             User::create(['name' => $n, 'email' => $e, 'password' => 'demo-password', 'role' => $r]);
         }
         Auth::login(User::first());
@@ -60,6 +60,9 @@ class DemoSeeder extends Seeder
                 $p[$i]->recipe()->create(['material_id' => $m[$mat]->id, 'qty' => $q]);
             }
         }
+
+        $p[3]->update(['old_price' => 3000]);
+        $p[0]->update(['old_price' => 3800]);
 
         $v = fn ($i, $k = 0) => $p[$i]->variants()->get()[$k];
         foreach ([[$v(0), 8], [$v(1), 6], [$v(1, 1), 4], [$v(2), 5], [$v(3), 3], [$v(4), 10]] as [$var, $n]) {

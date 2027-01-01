@@ -14,40 +14,45 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8042a3">
 <link rel="icon" href="{{ asset('images/icon-512.png') }}"><link rel="apple-touch-icon" href="{{ asset('images/icon-512.png') }}">
-<link rel="preload" href="{{ asset('fonts/bodoni.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
 @stack('head')
 </head>
-<body>
+@php $ico = fn ($n, $z = 22) => \App\Support\Icons::admin($n, $z); @endphp
+<body @yield('body')>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-    <a class="brand" href="{{ route('home') }}"><img src="{{ asset('images/mark.png') }}" alt="" width="45" height="52">{{ $c->shop_name }}</a>
-    <nav aria-label="Main">
-        <a href="{{ route('shop') }}" @if (request()->routeIs('shop', 'product')) aria-current="page" @endif>Shop</a>
-        <a href="{{ route('home') }}#story">Our story</a>
-        <a href="{{ route('home') }}#custom">Custom orders</a>
+<div class="strip"><div class="wrap"><span>{{ $c->strip_text }}</span><span>@if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif</span></div></div>
+<header class="top"><div class="wrap">
+    <a class="brand" href="{{ route('home') }}"><img src="{{ asset('images/mark.png') }}" alt="" width="43" height="50">{{ $c->shop_name }}</a>
+    <form class="find" action="{{ route('shop') }}" role="search"><input type="search" name="q" value="{{ request()->routeIs('shop') ? request('q') : '' }}" placeholder="Search bags, belts, aprons" aria-label="Search products" maxlength="80"><button aria-label="Search">{!! $ico('search') !!}</button></form>
+    <div class="tools">
+        <a class="ic saved" href="{{ route('saved') }}" data-saved="{{ route('saved') }}" aria-label="Saved">{!! $ico('heart') !!}<span>Saved</span><b data-count="saved" hidden></b></a>
+        <a class="ic" href="{{ route('basket') }}" aria-label="Basket">{!! $ico('bag') !!}<span>Basket</span><b data-count="basket" @if (! $cartCount) hidden @endif>{{ $cartCount }}</b></a>
+    </div></div>
+    <nav class="wrap cats" aria-label="Shop by category">
+        <a href="{{ route('shop') }}" @if (request()->routeIs('shop') && ! request('category')) aria-current="page" @endif>All products</a>
+        @foreach ($navCategories as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}" @if (request('category') === $n->slug) aria-current="page" @endif>{{ $n->name }}</a>@endforeach
+        <a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#story">Our story</a>
         @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif
     </nav>
-    <a class="bag" href="{{ route('basket') }}">Basket <b>{{ $cartCount }}</b></a>
 </header>
-@if (session('status'))<p class="note" role="status">{{ session('status') }}</p>@endif
+@if (session('status'))<div class="note" role="status"><div class="wrap">{{ session('status') }}</div></div>@endif
 <main id="main">@yield('content')</main>
-<footer>
-    <div class="in">
-        <img src="{{ asset('images/logo-teal.png') }}" alt="{{ $c->shop_name }}" width="150" height="150" loading="lazy">
-        <div>
-            @if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif
-            @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif
-            @if ($c->whatsappUrl())<a href="{{ $c->whatsappUrl() }}">WhatsApp</a>@endif
-        </div>
-        <div>
-            <a href="{{ route('shop') }}">Shop</a>
-            @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif
-        </div>
-        <div>@foreach ($c->socials() as $name => $url)<a href="{{ $url }}" rel="noopener">{{ $name }}</a>@endforeach</div>
-    </div>
-    <small>© {{ date('Y') }} {{ $c->shop_name }}, a social enterprise of Rebirth of a Queen.</small>
-</footer>
+<div class="band" aria-hidden="true"></div>
+<footer><div class="wrap"><div class="in">
+    <div><img src="{{ asset('images/logo-teal.png') }}" alt="{{ $c->shop_name }}" width="132" height="132" loading="lazy"></div>
+    <div><h2>Shop</h2><a href="{{ route('shop') }}">All products</a>@foreach ($navCategories->take(5) as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}">{{ $n->name }}</a>@endforeach</div>
+    <div><h2>About</h2><a href="{{ route('home') }}#story">Our story</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#answers">Quick answers</a>@if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif</div>
+    <div><h2>Talk to us</h2>@if ($c->whatsappUrl())<a href="{{ $c->whatsappUrl() }}">WhatsApp</a>@endif @if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif @foreach ($c->socials() as $name => $url)<a href="{{ $url }}" rel="noopener">{{ $name }}</a>@endforeach</div>
+</div><small>© {{ date('Y') }} {{ $c->shop_name }}, a social enterprise of Rebirth of a Queen.</small></div></footer>
+<nav class="tabbar" aria-label="Quick menu">
+    <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>{!! $ico('home') !!}Home</a>
+    <a href="{{ route('shop') }}" @if (request()->routeIs('shop', 'product')) aria-current="page" @endif>{!! $ico('grid') !!}Shop</a>
+    <a href="{{ route('saved') }}" data-saved="{{ route('saved') }}" @if (request()->routeIs('saved')) aria-current="page" @endif>{!! $ico('heart') !!}Saved<b data-count="saved" hidden></b></a>
+    <a href="{{ route('basket') }}" @if (request()->routeIs('basket')) aria-current="page" @endif>{!! $ico('bag') !!}Basket<b data-count="basket" @if (! $cartCount) hidden @endif>{{ $cartCount }}</b></a>
+</nav>
+<div class="toast" id="toast" role="status"><span></span><a class="btn sun" href="{{ route('basket') }}" hidden>View basket</a></div>
+<script src="{{ asset('js/site.js') }}?v={{ @filemtime(public_path('js/site.js')) }}" defer></script>
 @stack('scripts')
 </body>
 </html>

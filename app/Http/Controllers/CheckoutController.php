@@ -24,11 +24,15 @@ class CheckoutController extends Controller
         $want = (Cart::raw()[$variant->id] ?? 0) + $data['qty'];
         $got = Cart::set($variant, $want);
 
-        return redirect()->route('basket')->with('status', match (true) {
+        $message = match (true) {
             $got === 0 => 'Sorry, that one has just sold out.',
-            $got < $want => "Only {$got} available, so that is what we put in your basket.",
+            $got < $want => "Only {$got} available, so that is what is in your basket.",
             default => $variant->label() . ' is in your basket.',
-        });
+        };
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'count' => Cart::count(), 'added' => $got > 0])
+            : redirect()->route('basket')->with('status', $message);
     }
 
     public function update(Request $request)

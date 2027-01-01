@@ -33,6 +33,6 @@ class AppServiceProvider extends ServiceProvider
             public function __call($name, $args) { return Content::$name(...$args); }
             public function __get($key) { return Content::get($key); }
         });
-        View::composer('site.*', fn ($v) => $v->with('cartCount', Cart::count()));
+        View::composer('site.*', fn ($v) => $v->with(['cartCount' => Cart::count(), 'navCategories' => once(fn () => \App\Models\Category::whereHas('products', fn ($q) => $q->where('published', true))->orderBy('sort')->orderBy('name')->get())]));
     }
 }

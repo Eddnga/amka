@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 
 class ContentController extends Controller
 {
-    public function edit() { return view('admin.content', ['fields' => Content::FIELDS]); }
+    public function edit() { return view('admin.content', ['fields' => $this->fields()]); }
 
     public function update(Request $request)
     {
         $rules = [];
         $names = [];
-        foreach (Content::FIELDS as $fields) {
+        foreach ($this->fields() as $fields) {
             foreach ($fields as $key => [$label, $type]) {
                 $rules[$key] = match ($type) {
                     'image' => Media::RULE,
@@ -28,7 +28,7 @@ class ContentController extends Controller
         }
         $data = $request->validate($rules, [], $names);
         $save = [];
-        foreach (Content::FIELDS as $fields) {
+        foreach ($this->fields() as $fields) {
             foreach ($fields as $key => [, $type]) {
                 if ($type !== 'image') {
                     if ($request->has($key)) {
@@ -42,5 +42,11 @@ class ContentController extends Controller
         Content::set($save);
 
         return back()->with('status', 'Saved. The shop shows it now.');
+    }
+
+    /** What this person may change */
+    private function fields(): array
+    {
+        return auth()->user()->can_do() ? Content::FIELDS : array_diff_key(Content::FIELDS, array_flip(Content::ADMIN_ONLY));
     }
 }

@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class Content
 {
+    /** Only admins change these: where orders go, and how production runs. Editors never see them. */
+    public const ADMIN_ONLY = ['Orders and contact', 'Production and receipts'];
+
     public const FIELDS = [
         'Orders and contact' => [
             'whatsapp' => ['WhatsApp number for orders (country code first, e.g. 254712345678)', 'text', '254720339204'],
@@ -22,11 +25,15 @@ class Content
             'thanks_text' => ['Message after ordering', 'textarea', 'We have your order and will reply to confirm it.'],
         ],
         'Home page' => [
+            'strip_text' => ['Line at the very top', 'text', 'Handmade in Kenya. Every order supports training and work for survivors.'],
             'hero_title' => ['Headline', 'text', 'Made by hand. Made to last.'],
             'hero_text' => ['Text under the headline', 'textarea', 'Bags, leather goods, clothing and more, made by women rebuilding their lives. Every order pays for training and dignified work.'],
             'hero_button' => ['Button', 'text', 'Shop the collection'],
             'hero_image' => ['Main photo', 'image', 'images/bags.jpg'],
-            'featured_title' => ['Featured products heading', 'text', 'Fresh from the workshop'],
+            'featured_title' => ['Featured products heading', 'text', 'Loved right now'],
+            'offers_title' => ['Offers heading', 'text', 'On offer'],
+            'new_title' => ['New products heading', 'text', 'Just off the sewing machine'],
+            'promises' => ['Four short promises (one per line: Title | text)', 'list', "Handmade in Kenya | Cut, stitched and woven by hand\nOrder your way | On WhatsApp or by email\nPick up or delivery | We agree the cost first\nBuys more than a bag | Supports training and work for survivors"],
         ],
         'Our story' => [
             'story_title' => ['Heading', 'text', 'A skill is a door. A livelihood is a future.'],
@@ -37,6 +44,10 @@ class Content
             'custom_title' => ['Heading', 'text', 'Need fifty? Need your logo on it?'],
             'custom_text' => ['Text', 'textarea', 'We make branded bags, uniforms and gifts for companies, schools and events. Tell us what you have in mind.'],
             'custom_message' => ['WhatsApp message that opens', 'text', 'Hello Amka Creations, I would like a custom order.'],
+        ],
+        'Questions' => [
+            'faq_title' => ['Heading', 'text', 'Quick answers'],
+            'faqs' => ['Questions and answers (one per line: Question | Answer)', 'list', "How do I order? | Add what you like to your basket and send it on WhatsApp or by email. We reply to confirm it with you.\nHow do I pay? | We send the payment details after we confirm your order. Please do not pay before that.\nHow much is delivery? | It depends on where you are. We tell you the cost before you pay, or you can pick up your order.\nCan I get another size or colour? | Often, yes. Message us on WhatsApp with what you have in mind."],
         ],
         'Shop details' => [
             'shop_name' => ['Shop name', 'text', 'Amka Creations'],
@@ -85,6 +96,12 @@ class Content
     public static function lines(string $key): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/\R/', self::get($key)))));
+    }
+
+    /** "Title | text" lines as [[title, text], ...] */
+    public static function pairs(string $key): array
+    {
+        return array_map(fn ($l) => array_map('trim', explode('|', $l, 2)) + [1 => ''], self::lines($key));
     }
 
     public static function image(string $key): string { return Media::url(self::get($key)); }

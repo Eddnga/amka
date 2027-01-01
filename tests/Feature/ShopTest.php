@@ -242,6 +242,37 @@ class ShopTest extends TestCase
         $this->get(route('admin.home'))->assertRedirect(route('admin.login'));
     }
 
+    public function test_an_editor_changes_words_and_pictures_only(): void
+    {
+        $v = $this->product(['name' => 'Old name'], 4);
+        $p = $v->product;
+        $this->as('editor');
+        $this->get(route('admin.home'))->assertOk()->assertSee('Old name');
+        $this->get(route('admin.content'))->assertOk()->assertSee('Headline')->assertDontSee('Email that receives every order');
+        $this->post(route('admin.content.update'), ['hero_title' => 'Karibu', 'whatsapp' => '254700000000', 'production_stages' => 'x'])->assertSessionHasNoErrors();
+        $this->assertSame(['Karibu', '254720339204'], [Content::get('hero_title'), Content::get('whatsapp')]);
+        $this->get(route('admin.products.index'))->assertOk()->assertDontSee('Add a product');
+        $this->get(route('admin.products.edit', $p))->assertOk()->assertDontSee('name="price"', false)->assertDontSee('Recipe:');
+        $this->put(route('admin.products.words', $p), ['name' => 'New name', 'description' => 'Woven by hand', 'price' => 1, 'published' => 0, 'photos' => [UploadedFile::fake()->image('a.jpg')]])->assertSessionHasNoErrors();
+        $p->refresh();
+        $this->assertSame(['New name', 1000.0, true, 1], [$p->name, $p->price, $p->published, count($p->photos)]);
+        \App\Support\Media::delete($p->photos[0]);
+        $this->put(route('admin.products.update', $p), ['name' => 'X'])->assertForbidden();
+        $this->post(route('admin.variants.stock', $v), ['change' => 5, 'reason' => 'count'])->assertForbidden();
+        foreach (['admin.pos', 'admin.orders', 'admin.batches', 'admin.materials', 'admin.reports', 'admin.users', 'admin.products.create'] as $r) {
+            $this->get(route($r))->assertForbidden();
+        }
+    }
+
+    public function test_adding_from_a_card_and_saved_hearts(): void
+    {
+        $v = $this->product(['name' => 'Kiondo', 'old_price' => 1250], 3);
+        $this->postJson(route('basket.add'), ['variant' => $v->id, 'qty' => 1])->assertOk()->assertJson(['count' => 1, 'added' => true]);
+        $this->get(route('home'))->assertOk()->assertSee('-20%');
+        $this->get(route('saved', ['ids' => $v->product_id . ',999,abc']))->assertOk()->assertSee('Kiondo');
+        $this->get(route('saved'))->assertOk();
+    }
+
     public function test_every_screen_opens_with_the_sample_data(): void
     {
         $this->seed(\Database\Seeders\DemoSeeder::class);

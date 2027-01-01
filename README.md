@@ -7,7 +7,8 @@ Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirth
 - **Orders**: new → confirmed → ready → completed, payments, delivery cost, cancel and restock
 - **Production**: materials and suppliers → recipe → batch → stages → quality → finished stock, with real cost per piece
 - **Trace**: type an order, batch or invoice number to follow a piece from raw material to customer
-- **Reports, Shop content, People** (admin, production, cashier)
+- **Reports, Shop content, People** (admin, production, cashier, editor)
+- **Editor**: changes the shop's words and pictures, and product descriptions and photos. Never prices, stock, recipes, or where orders go
 
 Setting it up: see INSTALL.md.
 
@@ -25,7 +26,7 @@ Shop: http://127.0.0.1:8000, dashboard: http://127.0.0.1:8000/admin
 
 To start again with fresh sample data: `php artisan migrate:fresh`, then `php artisan db:seed --class=DemoSeeder`.
 
-Sample sign-ins: admin@demo.test, production@demo.test, cashier@demo.test, password `demo-password`.
+Sample sign-ins: admin@demo.test, production@demo.test, cashier@demo.test, editor@demo.test, password `demo-password`.
 The sample data refuses to load when APP_ENV=production.
 
 Tests: `vendor/bin/phpunit`

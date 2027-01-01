@@ -11,6 +11,7 @@ class User extends Authenticatable
         'admin' => 'Admin (everything)',
         'production' => 'Production (materials, batches, products)',
         'cashier' => 'Cashier (POS and orders)',
+        'editor' => 'Editor (shop words and pictures only)',
     ];
 
     protected $fillable = ['name', 'email', 'password', 'role', 'active'];

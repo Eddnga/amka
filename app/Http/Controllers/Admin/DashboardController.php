@@ -15,6 +15,7 @@ class DashboardController extends Controller
         $sold = fn () => Order::where('status', '!=', 'cancelled')->where('status', '!=', 'new');
 
         return view('admin.home', [
+            'needsWords' => $u->can_do('editor') ? Product::orderBy('name')->get()->filter(fn ($p) => ! $p->photo() || ! $p->description)->take(10) : collect(),
             'sells' => $sells, 'makes' => $makes,
             'today' => $sells ? $sold()->where('created_at', '>=', today())->sum('total') : 0,
             'todayCount' => $sells ? $sold()->where('created_at', '>=', today())->count() : 0,

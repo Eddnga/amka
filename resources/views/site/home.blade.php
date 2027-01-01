@@ -3,32 +3,25 @@
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Store', 'name' => $c->shop_name, 'url' => route('home'), 'logo' => asset('images/logo.png'), 'image' => $c->image('share_image'), 'telephone' => $c->phone, 'email' => $c->contact_email, 'parentOrganization' => ['@type' => 'NGO', 'name' => 'Rebirth of a Queen', 'url' => $c->main_site]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 @section('content')
-<section class="hero">
-    <div>
-        <h1>{{ $c->hero_title }}</h1>
-        <p>{{ $c->hero_text }}</p>
-        <a class="btn teal" href="{{ route('shop') }}">{{ $c->hero_button }}</a>
-    </div>
-    <img src="{{ $c->image('hero_image') }}" alt="Handmade products by {{ $c->shop_name }}" fetchpriority="high">
-</section>
+<section class="hero"><div class="wrap">
+    <div class="txt"><h1>{{ $c->hero_title }}</h1><p>{{ $c->hero_text }}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn sun" href="{{ route('shop') }}">{{ $c->hero_button }}</a>@if ($c->whatsappUrl())<a class="btn white" href="{{ $c->whatsappUrl() }}">Chat on WhatsApp</a>@endif</div></div>
+    @if ($heroes->count() === 3)<div class="fan">@foreach ($heroes as $p)<a href="{{ route('product', $p) }}"><img src="{{ $p->photo() }}" alt=""><span>{{ $p->name }}<b>{{ $p->priceLabel() }}</b></span></a>@endforeach</div>
+    @else<img class="one" src="{{ $c->image('hero_image') }}" alt="Handmade products by {{ $c->shop_name }}">@endif
+</div></section>
+<div class="band" aria-hidden="true"></div>
+@if ($c->pairs('promises'))<div class="wrap"><div class="promises">@foreach (array_slice($c->pairs('promises'), 0, 4) as [$t, $x])<div><b>{{ $t }}</b><span>{{ $x }}</span></div>@endforeach</div></div>@endif
 @if ($categories->isNotEmpty())
-<nav class="cats wrap" aria-label="Categories">@foreach ($categories as $cat)<a href="{{ route('shop', ['category' => $cat->slug]) }}">{{ $cat->name }}</a>@endforeach</nav>
+<section class="wrap sec"><div class="head"><h2>Shop by category</h2><a href="{{ route('shop') }}">All products</a></div>
+<div class="aisles">@foreach ($categories->sortByDesc('products_count')->take(5) as $cat)@php $pic = $cat->products->first(fn ($p) => $p->photo()); @endphp
+<a class="aisle" href="{{ route('shop', ['category' => $cat->slug]) }}"><h3>{{ $cat->name }}</h3><small>{{ $cat->products_count }} {{ $cat->products_count === 1 ? 'product' : 'products' }}</small><img @if (! $pic) class="none" @endif src="{{ $pic ? $pic->photo() : asset('images/mark.png') }}" alt="" loading="lazy"> @if ($loop->first)<span class="go">Shop {{ strtolower($cat->name) }}</span>@endif</a>@endforeach</div></section>
 @endif
-<section class="sec wrap">
-    <div class="head"><h2>{{ $c->featured_title }}</h2>@if ($featured->isNotEmpty())<a href="{{ route('shop') }}">See everything</a>@endif</div>
-    @if ($featured->isNotEmpty())
-        <div class="grid">@foreach ($featured as $p)@include('site.card')@endforeach</div>
-    @else
-        <p class="empty">New pieces are on their way. Message us on WhatsApp to ask what is ready.</p>
-    @endif
-</section>
-<section class="story" id="story">
-    <img src="{{ $c->image('story_image') }}" alt="Trainees working at a sewing machine" loading="lazy">
-    <div><h2>{{ $c->story_title }}</h2><p>{{ $c->story_text }}</p>
-    @if ($c->main_site)<a class="btn line" href="{{ $c->main_site }}">Visit Rebirth of a Queen</a>@endif</div>
-</section>
-<section class="sec wrap custom" id="custom">
-    <div><h2>{{ $c->custom_title }}</h2><p>{{ $c->custom_text }}</p></div>
-    @if ($c->whatsappUrl())<a class="btn" href="{{ $c->whatsappUrl($c->custom_message) }}">Ask on WhatsApp</a>@endif
-</section>
+<section class="wrap sec"><div class="head"><h2>{{ $c->featured_title }}</h2>@if ($featured->isNotEmpty())<a href="{{ route('shop') }}">See everything</a>@endif</div>
+@if ($featured->isNotEmpty())<div class="grid">@foreach ($featured as $p)@include('site.card')@endforeach</div>@else<p>New pieces are on their way. Message us on WhatsApp to ask what is ready.</p>@endif</section>
+@if ($offers->isNotEmpty())<section class="wrap sec"><div class="head"><h2>{{ $c->offers_title }}</h2></div><div class="grid">@foreach ($offers as $p)@include('site.card')@endforeach</div></section>@endif
+<section class="wrap sec" id="custom"><div class="custom"><div><h2>{{ $c->custom_title }}</h2><p>{{ $c->custom_text }}</p></div>@if ($c->whatsappUrl())<a class="btn sun" href="{{ $c->whatsappUrl($c->custom_message) }}">{!! \App\Support\Icons::admin('whatsapp', 22) !!}Ask on WhatsApp</a>@endif</div></section>
+@if ($newest->isNotEmpty())<section class="wrap sec"><div class="head"><h2>{{ $c->new_title }}</h2><a href="{{ route('shop', ['sort' => 'new']) }}">More new pieces</a></div><div class="grid">@foreach ($newest as $p)@include('site.card')@endforeach</div></section>@endif
+<section class="wrap sec story" id="story"><img src="{{ $c->image('story_image') }}" alt="Trainees working at a sewing machine" loading="lazy"><div><h2>{{ $c->story_title }}</h2><p>{{ $c->story_text }}</p>@if ($c->main_site)<a class="btn ghost" href="{{ $c->main_site }}">Visit Rebirth of a Queen</a>@endif</div></section>
+@if ($c->pairs('faqs'))<section class="wrap sec" id="answers"><div class="head"><h2>{{ $c->faq_title }}</h2></div><div class="faq">@foreach ($c->pairs('faqs') as [$q, $a])<details @if ($loop->first) open @endif><summary>{{ $q }}</summary><p>{{ $a }}</p></details>@endforeach</div></section>@endif
+<div class="last"></div>
 @endsection

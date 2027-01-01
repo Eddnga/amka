@@ -33,5 +33,11 @@
     </tbody></table>@endif
 </section>
 @endif
+@if ($needsWords->isNotEmpty())
+<section class="card flush"><div class="bar"><h2>Products that need words or a photo</h2></div>
+    <table><tbody>@foreach ($needsWords as $p)<tr><td><a href="{{ route('admin.products.edit', $p) }}">{{ $p->name }}</a></td><td class="r soft">{{ collect([$p->photo() ? null : 'No photo', $p->description ? null : 'No description'])->filter()->implode(', ') }}</td></tr>@endforeach</tbody></table>
+</section>
+@endif
 </div>
+@if (! $sells && ! $makes)<div class="acts"><a class="btn" href="{{ route('admin.content') }}">Edit the shop's words and pictures</a><a class="btn alt" href="{{ route('admin.products.index') }}">Edit product descriptions</a></div>@endif
 @endsection
