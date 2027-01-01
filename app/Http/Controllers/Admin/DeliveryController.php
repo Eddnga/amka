@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\{Delivery, InventoryItem, Material, Paper, Supplier};
-use App\Support\{Deliveries, Once};
-use Illuminate\Http\{Request, UploadedFile};
+use App\Support\{Deliveries, Media, Once, Pop};
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\{Rule, ValidationException};
 
@@ -27,12 +27,12 @@ class DeliveryController extends Controller
 
     public function create(Request $request)
     {
-        return view('admin.deliver', [
-            'suppliers' => Supplier::orderBy('name')->pluck('name'), 'limits' => $this->limits(),
+        return Pop::show('admin.deliver', [
+            'suppliers' => Supplier::orderBy('name')->pluck('name'),
             'start' => $request->query('item') ? 'item-' . (int) $request->query('item') : ($request->query('material') ? 'material-' . (int) $request->query('material') : ''),
             'things' => InventoryItem::where('active', true)->orderBy('name')->get()->map(fn ($i) => ['key' => "item-{$i->id}", 'name' => $i->name, 'code' => $i->code, 'unit' => $i->unit, 'qty' => $i->quantity, 'what' => 'Store item'])
                 ->concat(Material::orderBy('name')->get()->map(fn ($m) => ['key' => "material-{$m->id}", 'name' => $m->name, 'code' => null, 'unit' => $m->unit, 'qty' => $m->stock, 'what' => 'Material'])),
-        ]);
+        ], 'admin.deliveries');
     }
 
     public function store(Request $request)
@@ -59,23 +59,21 @@ class DeliveryController extends Controller
             return ['type' => $type, 'id' => (int) $id, 'qty' => (float) $l['qty'], 'cost' => isset($l['cost']) ? (float) $l['cost'] : null];
         })->all();
         $number = Once::run($d['token'] ?? null, fn () => Deliveries::receive($lines, $d['received_on'], $d['supplier'] ?? null, $d['note'] ?? null, $d['papers'] ?? [])->number);
-        $request->session()->flash('status', "{$number} saved. Everything is now in the store.");
 
-        return $this->go($request, $number);
+        return Pop::saved(route('admin.deliveries.show', $number), "{$number} saved. Everything is now in the store.");
     }
 
     public function show(Delivery $delivery)
     {
-        return view('admin.delivery', ['d' => $delivery->load('supplier', 'user', 'papers.user', 'lots.item', 'received.item'), 'limits' => $this->limits()]);
+        return view('admin.delivery', ['d' => $delivery->load('supplier', 'user', 'papers.user', 'lots.item', 'received.item')]);
     }
 
     public function addPaper(Request $request, Delivery $delivery)
     {
         $d = $request->validate(['token' => ['nullable', 'regex:/^[a-f0-9]{40}$/']] + $this->paperRules(''), $this->messages());
         Once::run($d['token'] ?? null, fn () => Deliveries::paper($delivery, $d['kind'], $d['number'] ?? null, $d['file'])->id);
-        $request->session()->flash('status', 'Paper added.');
 
-        return $this->go($request, $delivery->number);
+        return Pop::saved(route('admin.deliveries.show', $delivery), 'Paper added.');
     }
 
     public function paper(Paper $paper)
@@ -94,13 +92,6 @@ class DeliveryController extends Controller
         return back()->with('status', 'Paper removed.');
     }
 
-    private function go(Request $request, string $number)
-    {
-        $url = route('admin.deliveries.show', $number);
-
-        return $request->expectsJson() ? response()->json(['go' => $url]) : redirect($url);
-    }
-
     private function paperRules(string $p): array
     {
         return [$p . 'kind' => ['required', Rule::in(array_keys(Paper::KINDS))], $p . 'number' => ['nullable', 'string', 'max:80'],
@@ -109,18 +100,12 @@ class DeliveryController extends Controller
 
     private function messages(): array
     {
-        $big = 'That file is too big for this server. Use a file under ' . round($this->limits()['file'] / 1048576, 1) . ' MB.';
+        $big = 'That file is too big for this server. Use a file under ' . round(Media::limits()['file'] / 1048576, 1) . ' MB.';
         $m = [];
         foreach (['', 'papers.*.'] as $p) {
             $m += [$p . 'file.required' => 'Choose the photo or PDF.', $p . 'file.mimetypes' => 'Papers must be photos (JPG, PNG) or PDF files.', $p . 'file.uploaded' => $big, $p . 'file.max' => $big];
         }
 
         return $m;
-    }
-
-    /** What this server accepts, so the page can say so before sending */
-    private function limits(): array
-    {
-        return ['file' => (int) min(UploadedFile::getMaxFilesize(), 10 * 1048576), 'all' => ini_parse_quantity((string) ini_get('post_max_size')) ?: 1073741824];
     }
 }

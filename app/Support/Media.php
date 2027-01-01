@@ -28,6 +28,12 @@ class Media
         return "uploads/{$folder}/{$name}";
     }
 
+    /** What this server accepts: bytes for one file, and for one form */
+    public static function limits(): array
+    {
+        return ['file' => (int) min(UploadedFile::getMaxFilesize(), 10 * 1048576), 'all' => ini_parse_quantity((string) ini_get('post_max_size')) ?: 1073741824];
+    }
+
     /** Store the new photo (if any) and remove the one it replaces */
     public static function replace(?UploadedFile $file, ?string $old, string $folder, bool $remove = false): ?string
     {

@@ -1,6 +1,7 @@
 // The store desk: who, what, sign, save. The server checks everything again.
-(() => {
-  const $ = id => document.getElementById(id), root = $('desk'), D = JSON.parse($('deskdata').textContent);
+window.pops = window.pops || {};
+window.pops.desk = box => {
+  const $ = id => box.querySelector('#' + id), root = $('desk'), D = JSON.parse($('deskdata').textContent);
   let mode = 'out', who = null, lines = [], signed = false, first = +root.dataset.start;
   // One number for this visit, so pressing Save twice never counts it twice
   const token = onceToken();
@@ -118,8 +119,9 @@
     try {
       const d = await send(root.dataset.url, { token, direction: mode, person_id: who.person || null, name: who.name, phone: $('phone').value, note: $('note').value, signature: signed ? pad.toDataURL('image/png') : null,
         lines: lines.filter(l => l.qty > 0).map(l => ({ id: l.id, qty: l.qty, due: l.due || null })) });
-      location.assign(d.go);
+      popSaved(); document.getElementById('pop').dataset.fresh = 1;
+      openPop(d.go, true);
     } catch (e) { fail(e.message); }
   };
   draw();
-})();
+};

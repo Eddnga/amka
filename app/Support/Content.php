@@ -33,6 +33,7 @@ class Content
             'featured_title' => ['Featured products heading', 'text', 'Loved right now'],
             'offers_title' => ['Offers heading', 'text', 'On offer'],
             'new_title' => ['New products heading', 'text', 'Just off the sewing machine'],
+            'blog_title' => ['Blog heading', 'text', 'Stories from the workshop'],
             'promises' => ['Four short promises (one per line: Title | text)', 'list', "Handmade in Kenya | Cut, stitched and woven by hand\nOrder your way | On WhatsApp or by email\nPick up or delivery | We agree the cost first\nBuys more than a bag | Supports training and work for survivors"],
         ],
         'Our story' => [

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Category, Product};
+use App\Models\{Category, Post, Product};
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
@@ -19,6 +19,7 @@ class ShopController extends Controller
             'newest' => Product::live()->count() > 8 ? $newest : collect(),
             'heroes' => (clone $live)->orderByDesc('featured')->orderBy('sort')->get()->filter(fn ($p) => $p->photo())->take(3)->values(),
             'categories' => $this->categories(),
+            'stories' => Post::live()->latest('goes_live_at')->take(3)->get(),
         ]);
     }
 
@@ -62,7 +63,7 @@ class ShopController extends Controller
 
     public function sitemap()
     {
-        return response()->view('site.sitemap', ['products' => Product::live()->get(), 'categories' => $this->categories()])->header('Content-Type', 'application/xml');
+        return response()->view('site.sitemap', ['products' => Product::live()->get(), 'posts' => Post::live()->latest('goes_live_at')->get(), 'categories' => $this->categories()])->header('Content-Type', 'application/xml');
     }
 
     public function robots()

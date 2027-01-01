@@ -3,7 +3,7 @@
 @section('content')
 @php $ico = fn ($n) => \App\Support\Icons::admin($n, 22); $url = fn ($x) => route('admin.inventory', $x); @endphp
 <div class="bar"><div><h1>Inventory</h1><p class="soft">{{ $store ? 'Tools, equipment and supplies: what is here, who took what, what must come back.' : 'See what the store has and ask for what you need.' }}</p></div>
-@if ($store)<div class="acts"><button class="btn alt" data-open="newitem">{!! $ico('plus') !!}New item</button><a class="btn alt" href="{{ route('admin.deliveries.create') }}">{!! $ico('truck') !!}Receive</a><a class="btn" href="{{ route('admin.inventory.desk') }}">{!! $ico('pen') !!}Store desk</a></div>@endif</div>
+@if ($store)<div class="acts"><button class="btn alt" data-open="newitem">{!! $ico('plus') !!}New item</button><a class="btn alt" data-pop href="{{ route('admin.deliveries.create') }}">{!! $ico('truck') !!}Receive</a><a class="btn" data-pop href="{{ route('admin.inventory.desk') }}">{!! $ico('pen') !!}Store desk</a></div>@endif</div>
 @if ($store && $tab === 'items' && $q === '')
 <div class="kpis">
     <a href="{{ $url([]) }}"><i>{!! $ico('briefcase') !!}</i><b>{{ money($sum['value']) }}</b><span>worth, {{ $sum['items'] }} {{ $sum['items'] === 1 ? 'item' : 'items' }}</span></a>
@@ -21,7 +21,7 @@
 @foreach ($items as $i)<tr @if (! $i->active) style="opacity:.6" @endif><td>@if ($store)<a href="{{ route('admin.inventory.item', $i) }}"><b>{{ $i->name }}</b></a>@else<b>{{ $i->name }}</b>@endif<br><span class="soft">{{ collect([$i->code, $i->returnable ? 'Must come back' : null, $i->active ? null : 'No longer stocked'])->filter()->implode(', ') }}</span></td>
 <td class="r"><b class="{{ $i->quantity <= 0 ? 'red' : ($i->isLow() ? 'amber' : '') }}">{{ $i->amount() }}</b>@if ($i->quantity <= 0)<br><span class="red">None left</span>@elseif ($i->isLow())<br><span class="amber">Running low</span>@endif</td>
 <td class="wideonly">{{ $i->category }}</td><td class="wideonly soft">{{ $i->location }}</td>
-<td class="r">@if ($i->active)<div class="acts">@if ($store)<a class="btn alt" href="{{ route('admin.inventory.desk', ['item' => $i->id]) }}">Give out</a><a class="btn alt" href="{{ route('admin.deliveries.create', ['item' => $i->id]) }}">Receive</a>@else<button class="btn alt" data-open="ask" data-action="{{ route('admin.inventory.ask', $i) }}" data-fill="{{ json_encode(['what' => $i->name . ', ' . $i->amount() . ' in the store']) }}">Ask for it</button>@endif</div>@endif</td></tr>@endforeach
+<td class="r">@if ($i->active)<div class="acts">@if ($store)<a class="btn alt" data-pop href="{{ route('admin.inventory.desk', ['item' => $i->id]) }}">Give out</a><a class="btn alt" data-pop href="{{ route('admin.deliveries.create', ['item' => $i->id]) }}">Receive</a>@else<button class="btn alt" data-open="ask" data-action="{{ route('admin.inventory.ask', $i) }}" data-fill="{{ json_encode(['what' => $i->name . ', ' . $i->amount() . ' in the store']) }}">Ask for it</button>@endif</div>@endif</td></tr>@endforeach
 </tbody></table></div></section>@endif
 @endif
 

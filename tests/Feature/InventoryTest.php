@@ -140,8 +140,14 @@ class InventoryTest extends TestCase
         foreach (['items', 'requests', 'out', 'history', 'mine'] as $t) {
             $this->get(route('admin.inventory', ['tab' => $t]))->assertOk();
         }
-        foreach (['admin.home', 'admin.inventory.desk', 'admin.materials'] as $r) {
+        foreach (['admin.home', 'admin.materials'] as $r) {
             $this->get(route($r))->assertOk();
+        }
+        // Forms open as pop-ups; their plain address goes to the list, which opens the pop-up
+        foreach (['admin.inventory.desk' => 'admin.inventory', 'admin.deliveries.create' => 'admin.deliveries'] as $r => $list) {
+            $this->get(route($r), ['X-Pop' => '1'])->assertOk()->assertDontSee('<html', false);
+            $this->get(route($r))->assertRedirect(route($list));
+            $this->get(route($list))->assertSee('data-pop-now');
         }
         $this->get(route('admin.inventory.item', $i))->assertOk();
         foreach (['admin.pos', 'admin.batches', 'admin.products.index', 'admin.reports', 'admin.users'] as $r) {

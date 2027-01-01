@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\{ShopController, CheckoutController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, CategoryController, ContentController, DashboardController, DeliveryController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\{BlogController as SiteBlogController, CheckoutController, ShopController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -9,6 +9,8 @@ Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('shop', [ShopController::class, 'index'])->name('shop');
 Route::get('saved', [ShopController::class, 'saved'])->name('saved');
 Route::get('product/{product}', [ShopController::class, 'show'])->name('product');
+Route::get('blog', [SiteBlogController::class, 'index'])->name('blog');
+Route::get('blog/{post:slug}', [SiteBlogController::class, 'show'])->name('blog.post');
 Route::get('sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [ShopController::class, 'robots']);
 
@@ -63,6 +65,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('role:editor')->group(function () {
             Route::get('content', [ContentController::class, 'edit'])->name('content');
             Route::post('content', [ContentController::class, 'update'])->name('content.update');
+            Route::controller(BlogController::class)->prefix('blog')->name('blog')->group(function () {
+                Route::get('/', 'index');
+                Route::get('new', 'create')->name('.create');
+                Route::post('/', 'store')->name('.store');
+                Route::post('photo', 'photo')->name('.photo');
+                Route::get('{post:id}/edit', 'edit')->name('.edit');
+                Route::put('{post:id}', 'update')->name('.update');
+                Route::delete('{post:id}', 'destroy')->name('.destroy');
+            });
             Route::put('products/{product}/words', [ProductController::class, 'words'])->name('products.words');
         });
         Route::middleware('role:editor,production')->group(function () {

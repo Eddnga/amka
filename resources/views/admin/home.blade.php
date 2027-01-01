@@ -5,8 +5,8 @@
 <section class="hello"><div><h1>{{ $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening') }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
 <p>{{ now()->format('l j F') }}@if ($sells). {{ $newCount ? $newCount . ($newCount === 1 ? ' new order is' : ' new orders are') . ' waiting for an answer.' : 'No new orders to answer.' }}@endif</p></div>
 <div class="acts">@if ($sells)<a class="btn sun" href="{{ route('admin.pos') }}">{!! $ico('grid') !!}Open the POS</a>@endif @if ($makes)<a class="btn white" href="{{ route('admin.batches', ['qty' => 1]) }}">{!! $ico('bolt') !!}Plan a batch</a>@endif
-@if ($stores && ! $makes)<a class="btn sun" href="{{ route('admin.inventory.desk') }}">{!! $ico('pen') !!}Open the store desk</a>@endif
-@if (auth()->user()->role === 'editor')<a class="btn sun" href="{{ route('admin.content') }}">{!! $ico('type') !!}Edit shop content</a><a class="btn white" href="{{ route('admin.products.index') }}">{!! $ico('box') !!}Edit products</a>@endif</div></section>
+@if ($stores && ! $makes)<a class="btn sun" data-pop href="{{ route('admin.inventory.desk') }}">{!! $ico('pen') !!}Open the store desk</a>@endif
+@if (auth()->user()->role === 'editor')<a class="btn sun" href="{{ route('admin.content') }}">{!! $ico('type') !!}Edit shop content</a><a class="btn white" href="{{ route('admin.products.index') }}">{!! $ico('box') !!}Edit products</a><a class="btn white" data-pop href="{{ route('admin.blog.create') }}">{!! $ico('edit') !!}Write a post</a>@endif</div></section>
 @if ($sells)
 <div class="kpis">
     <div><i>{!! $ico('trend') !!}</i><b>{{ money($today) }}</b><span>sold today, {{ $todayCount }} {{ $todayCount === 1 ? 'order' : 'orders' }}</span></div>

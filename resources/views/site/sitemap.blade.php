@@ -6,4 +6,8 @@
 @endforeach
 @foreach ($products as $p)<url><loc>{{ route('product', $p) }}</loc><lastmod>{{ $p->updated_at->toAtomString() }}</lastmod></url>
 @endforeach
+@if ($posts->isNotEmpty())<url><loc>{{ route('blog') }}</loc></url>
+@endif
+@foreach ($posts as $p)<url><loc>{{ route('blog.post', $p) }}</loc><lastmod>{{ $p->updated_at->toAtomString() }}</lastmod></url>
+@endforeach
 </urlset>

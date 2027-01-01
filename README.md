@@ -10,7 +10,8 @@ Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirth
 - **Inventory**: tools, equipment and supplies. The team asks for items, the store desk logs who takes and returns them with a signature and a printable slip, and late returns show on the first screen. Raw materials and finished products keep their own stock under Production
 - **Deliveries**: several items or materials received together, with the delivery note, invoice and receipt as photos or PDFs. The papers are private (`storage/app/private/papers`), and deliveries without papers are easy to find
 - **Reports, Shop content, People** (admin, production, cashier, storekeeper, editor)
-- **Editor**: changes the shop's words and pictures, and product descriptions and photos. Never prices, stock, recipes, or where orders go
+- **Blog**: posts written with Summernote (kept in `public/vendor/summernote`), with photos, drafts and dates. What is written is cleaned by `app/Support/Html.php` before it is saved
+- **Editor**: writes the blog, and changes the shop's words and pictures, and product descriptions and photos. Never prices, stock, recipes, or where orders go
 
 Setting it up: see INSTALL.md.
 

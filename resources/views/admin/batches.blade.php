@@ -2,7 +2,7 @@
 @section('title', 'Production')
 @section('content')
 <div class="bar"><h1>Production</h1>@if ($products->isNotEmpty())<button class="btn" data-open="plan">Plan a batch</button>@endif</div>
-@if ($products->isEmpty())<section class="card"><h2>Add a product first</h2><p class="soft">A batch makes a number of pieces of one product.</p><a class="btn" href="{{ route('admin.products.create') }}">Add a product</a></section>@else
+@if ($products->isEmpty())<section class="card"><h2>Add a product first</h2><p class="soft">A batch makes a number of pieces of one product.</p><a class="btn" data-pop href="{{ route('admin.products.create') }}">Add a product</a></section>@else
 <div class="board">
 @foreach (collect(['' => 'Planned'])->merge($stages->mapWithKeys(fn ($s) => [$s => $s])) as $key => $label)
 @php $jobs = $key === '' ? $open->where('status', 'planned') : $open->where('status', 'active')->where('stage', $key); @endphp

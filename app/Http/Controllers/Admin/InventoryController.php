@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\{InventoryItem, InventoryMovement, InventoryRequest, InventorySlip, User};
-use App\Support\{Inventory, Once};
+use App\Support\{Inventory, Once, Pop};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\{Rule, ValidationException};
@@ -123,7 +123,7 @@ class InventoryController extends Controller
 
     public function desk(Request $request)
     {
-        return view('admin.desk', [
+        return Pop::show('admin.desk', [
             'done' => $request->query('done') ? InventorySlip::with('movements.item')->where('number', $request->query('done'))->first() : null,
             'start' => (int) $request->query('item'),
             'data' => [
@@ -131,7 +131,7 @@ class InventoryController extends Controller
                 'people' => User::where('active', true)->orderBy('name')->get(['id', 'name'])->map(fn ($u) => ['id' => $u->id, 'name' => $u->name]),
                 'out' => Inventory::out()->map(fn ($r) => ['item' => $r['item']->id, 'name' => $r['item']->name, 'unit' => $r['item']->unit, 'who' => $r['name'], 'holder' => $r['holder'], 'person' => $r['person_id'], 'qty' => $r['qty'], 'since' => $r['since']->format('j M'), 'due' => $r['due']?->format('j M'), 'late' => $r['late']]),
             ],
-        ]);
+        ], 'admin.inventory');
     }
 
     public function log(Request $request)

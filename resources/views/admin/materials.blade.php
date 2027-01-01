@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Materials')
 @section('content')
-<div class="bar"><h1>Materials</h1><div class="acts"><button class="btn alt" data-open="sups">Suppliers</button><button class="btn alt" data-open="newmat">Add a material</button>@if ($materials->isNotEmpty())<a class="btn" href="{{ route('admin.deliveries.create') }}">Receive a delivery</a>@endif</div></div>
+<div class="bar"><h1>Materials</h1><div class="acts"><button class="btn alt" data-open="sups">Suppliers</button><button class="btn alt" data-open="newmat">Add a material</button>@if ($materials->isNotEmpty())<a class="btn" data-pop href="{{ route('admin.deliveries.create') }}">Receive a delivery</a>@endif</div></div>
 @if ($materials->isEmpty())<section class="card"><h2>Start with what you buy</h2><p class="soft">Add fabric, leather, thread, zips, anything you make things from. Then record each delivery, and production will take from it.</p></section>@else
 <section class="card flush"><div class="scroll"><table><thead><tr><th>Material</th><th class="r">In the store</th><th class="r">Worth</th><th>State</th></tr></thead><tbody>
 @foreach ($materials as $m)<tr><td><a href="{{ route('admin.materials.show', $m) }}"><b>{{ $m->name }}</b></a></td><td class="r">{{ qty($m->stock) }} {{ $m->unit }}</td><td class="r">{{ money($values[$m->id] ?? 0) }}</td><td>@if ($m->stock <= 0)<span class="tag bad">Finished</span>@elseif ($m->isLow())<span class="tag warn">Running low</span>@else<span class="tag ok">Enough</span>@endif</td></tr>@endforeach

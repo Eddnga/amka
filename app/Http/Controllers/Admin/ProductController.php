@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\{Batch, Category, Material, Product, Variant};
-use App\Support\{Media, Stock};
+use App\Support\{Media, Once, Pop, Stock};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,13 +20,24 @@ class ProductController extends Controller
         ]);
     }
 
-    public function create() { return $this->form(new Product(['low_stock' => 3, 'published' => true])); }
+    public function create() { return Pop::show('admin.product-new', $this->formData(new Product(['low_stock' => 3, 'published' => true])), 'admin.products.index'); }
 
-    public function edit(Product $product) { return $this->form($product->load('variants', 'recipe.material')); }
+    public function edit(Product $product) { return view('admin.product', $this->formData($product->load('variants', 'recipe.material'))); }
 
-    public function store(Request $request) { return $this->save($request, new Product); }
+    public function store(Request $request)
+    {
+        $request->validate(['token' => ['nullable', 'regex:/^[a-f0-9]{40}$/']]);
+        $slug = Once::run($request->input('token'), fn () => $this->save($request, new Product)->slug);
 
-    public function update(Request $request, Product $product) { return $this->save($request, $product); }
+        return Pop::saved(route('admin.products.edit', $slug), 'Product added.');
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $this->save($request, $product);
+
+        return Pop::saved(route('admin.products.edit', $product), 'Saved.');
+    }
 
     public function destroy(Product $product)
     {
@@ -65,7 +76,7 @@ class ProductController extends Controller
         $product->update(collect($data)->only('name', 'category_id', 'summary', 'description', 'materials_care')->all() + ['photos' => $photos, 'featured' => $request->boolean('featured')]);
         array_map(Media::delete(...), $gone);
 
-        return back()->with('status', 'Saved. The shop shows it now.');
+        return Pop::saved(route('admin.products.edit', $product), 'Saved. The shop shows it now.');
     }
 
     private static function wordRules(): array
@@ -92,12 +103,12 @@ class ProductController extends Controller
         return [array_merge($keep, $new), array_diff($old, $keep)];
     }
 
-    private function form(Product $product)
+    private function formData(Product $product): array
     {
-        return view('admin.product', ['product' => $product, 'categories' => Category::orderBy('sort')->orderBy('name')->get(), 'materials' => Material::orderBy('name')->get()]);
+        return ['product' => $product, 'categories' => Category::orderBy('sort')->orderBy('name')->get(), 'materials' => Material::orderBy('name')->get()];
     }
 
-    private function save(Request $request, Product $product)
+    private function save(Request $request, Product $product): Product
     {
         $data = $request->validate([
             ...self::wordRules(),
@@ -147,7 +158,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('admin.products.edit', $product)->with('status', 'Saved.');
+        return $product;
     }
 
     private function sku(Product $product, string $variant): string

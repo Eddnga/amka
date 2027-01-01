@@ -61,7 +61,7 @@ On the main website, change these to `https://amka.therebirthofaqueen.com`:
 ## Updating later
 
 Keep `.env`, `public/uploads` and `storage` on the server: they hold the settings, photos, delivery papers and logs. Replace `app`, `bootstrap/app.php`, `config`,
-`database/migrations`, `resources`, `routes`, `vendor` and `public/css`, `js`, `fonts`, `images`. Then set `SETUP_TOKEN` again and press
+`database/migrations`, `resources`, `routes`, `vendor` and `public/css`, `js`, `fonts`, `images`, `vendor`. Then set `SETUP_TOKEN` again and press
 the database button.
 
 ## Backups

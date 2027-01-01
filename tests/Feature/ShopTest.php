@@ -286,9 +286,10 @@ class ShopTest extends TestCase
             $this->get($u)->assertOk();
         }
         $this->actingAs(User::where('role', 'admin')->first());
-        foreach (['home', 'pos', 'orders', 'products.index', 'products.create', 'batches', 'materials', 'trace', 'reports', 'content', 'users', 'reports.csv'] as $r) {
+        foreach (['home', 'pos', 'orders', 'products.index', 'blog', 'batches', 'materials', 'trace', 'reports', 'content', 'users', 'reports.csv'] as $r) {
             $this->get(route("admin.$r"))->assertOk();
         }
+        $this->get(route('admin.products.create'), ['X-Pop' => '1'])->assertOk()->assertSee('Recipe');
         foreach (Order::all() as $o) {
             $this->get(route('admin.orders.show', $o))->assertOk();
         }

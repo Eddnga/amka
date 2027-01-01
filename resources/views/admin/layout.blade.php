@@ -5,7 +5,8 @@
 <link rel="icon" href="{{ asset('images/icon-512.png') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
 @stack('head')</head>
-<body>
+@php $limits = \App\Support\Media::limits(); @endphp
+<body data-file="{{ $limits['file'] }}" data-all="{{ $limits['all'] }}" @if (session('pop')) data-pop-now="{{ session('pop') }}" @endif>
 @php
     $u = auth()->user();
     $new = $u->can_do('cashier') ? \App\Models\Order::where('status', 'new')->count() : 0;
@@ -13,13 +14,13 @@
         '' => [['admin.home', 'Today', 'home', []]],
         'Sell' => [['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']]],
         'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'layers', ['production', 'store']], ['admin.trace', 'Trace', 'search', ['production']]],
-        'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.deliveries', 'Deliveries', 'truck', ['store', 'production']], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production']]],
-        'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']]],
+        'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.deliveries', 'Deliveries', 'truck', ['store', 'production']], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production'], 1]],
+        'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.blog', 'Blog', 'edit', ['editor']]],
         'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.users', 'People', 'users', ['admin']]],
     ];
     $nav = array_filter(array_map(fn ($g) => array_filter($g, fn ($i) => ! $i[3] || $u->can_do(...$i[3])), $nav));
     $asks = $u->can_do('store', 'production') ? \App\Models\InventoryRequest::where('status', 'waiting')->count() : 0;
-    $on = fn ($r) => $r === 'admin.inventory' ? request()->routeIs('admin.inventory*') && ! request()->routeIs('admin.inventory.desk') : request()->routeIs($r, str_replace('.index', '', $r) . '.*');
+    $on = fn ($r) => $r === 'admin.inventory' ? request()->routeIs('admin.inventory*') : request()->routeIs($r, str_replace('.index', '', $r) . '.*');
     $ico = fn ($n, $z = 20) => \App\Support\Icons::admin($n, $z);
 @endphp
 <div class="app">
@@ -27,7 +28,8 @@
     <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('images/mark.png') }}" alt="">{{ $c->shop_name }}</a>
     @foreach ($nav as $group => $links)
         @if ($group)<h2>{{ $group }}</h2>@endif
-        @foreach ($links as [$r, $label, $icon])<a class="nav" href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif @if ($r === 'admin.inventory' && $asks)<b>{{ $asks }}</b>@endif</a>@endforeach
+        @foreach ($links as $l)@php [$r, $label, $icon] = $l; @endphp
+<a class="nav" @if (! empty($l[4])) data-pop @endif href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif @if ($r === 'admin.inventory' && $asks)<b>{{ $asks }}</b>@endif</a>@endforeach
     @endforeach
     <div class="gap"></div>
     <a class="nav" href="{{ route('home') }}" target="_blank">{!! \App\Support\Icons::admin('external') !!}View shop</a>
@@ -46,7 +48,8 @@
 </main></div>
 </div>
 <nav class="tabbar" aria-label="Quick menu">
-    @foreach (collect($nav)->flatten(1)->take(4) as [$r, $label, $icon])<a href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon, 22) !!}{{ $label }}</a>@endforeach
+    @foreach (collect($nav)->flatten(1)->take(4) as $l)@php [$r, $label, $icon] = $l; @endphp
+<a @if (! empty($l[4])) data-pop @endif href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon, 22) !!}{{ $label }}</a>@endforeach
     <button type="button" data-menu>{!! $ico('menu', 22) !!}More</button>
 </nav>
 <x-modal id="my-password" title="Change my password">
@@ -56,6 +59,8 @@
         <label class="f">New password again<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
         <button class="btn">Change password</button></form>
 </x-modal>
+<dialog id="pop" aria-labelledby="pop-t"></dialog>
+@foreach (['send', ...($u->can_do('store', 'production') ? ['deliver', 'desk'] : []), ...($u->can_do('editor') ? ['blog'] : [])] as $f)<script src="{{ asset("js/$f.js") }}?v={{ @filemtime(public_path("js/$f.js")) }}"></script>@endforeach
 <script src="{{ asset('js/admin.js') }}?v={{ @filemtime(public_path('js/admin.js')) }}"></script>
 @stack('scripts')
 </body></html>
