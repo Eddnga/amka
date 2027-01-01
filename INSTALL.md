@@ -12,8 +12,11 @@ from this project (in PowerShell, in the project folder, after committing your c
 
 ## 1. Point amka.therebirthofaqueen.com at the server
 
-In the hosting of therebirthofaqueen.com, create the subdomain `amka`. If the shop lives on a different server, add an
-**A record** instead: name `amka`, value = that server's IP address. Leave every other record as it is. Turn on SSL for it.
+1. In the hosting panel where the shop will live, create the subdomain `amka.therebirthofaqueen.com`, and note the server's IP address.
+2. The domain's DNS is at **Cloudflare**. There, under DNS, add one record: type **A**, name `amka`, value = that IP address.
+   Start with the cloud **grey** (DNS only), turn on SSL for the subdomain in the hosting panel, and check the padlock works.
+   Then the cloud can be made orange, with SSL/TLS set to **Full (strict)**. Never use "Flexible": it can loop.
+3. Leave every other record as it is, above all the ones for email (MX, and TXT for SPF/DKIM).
 
 ## 2. Upload
 

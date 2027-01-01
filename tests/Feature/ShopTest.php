@@ -274,6 +274,14 @@ class ShopTest extends TestCase
         $this->get(route('saved'))->assertOk();
     }
 
+    public function test_visitors_behind_cloudflare_are_told_apart_and_nobody_else_can_pretend(): void
+    {
+        \Illuminate\Support\Facades\Route::get('_ip', fn (\Illuminate\Http\Request $r) => $r->ip() . ' ' . $r->getHost());
+        $seen = fn (string $from) => $this->withServerVariables(['REMOTE_ADDR' => $from])->get('_ip', ['X-Forwarded-For' => '1.1.1.1, 41.90.1.2', 'X-Forwarded-Host' => 'evil.test'])->getContent();
+        $this->assertSame('41.90.1.2 localhost', $seen('104.21.57.177'));
+        $this->assertSame('102.0.0.9 localhost', $seen('102.0.0.9'));
+    }
+
     public function test_every_screen_opens_with_the_sample_data(): void
     {
         $this->seed(\Database\Seeders\DemoSeeder::class);
