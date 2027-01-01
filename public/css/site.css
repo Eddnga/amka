@@ -126,6 +126,12 @@ input,select,textarea{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:28px;translate:-50% 30px;background:var(--deep);color:#fff;border-radius:14px;padding:12px 12px 12px 20px;display:flex;gap:16px;align-items:center;z-index:50;opacity:0;visibility:hidden;transition:.2s;max-width:calc(100vw - 32px);box-shadow:0 12px 34px rgba(42,20,58,.32)}.toast.on{opacity:1;visibility:visible;translate:-50% 0}.toast .btn{min-height:42px;padding:8px 16px;white-space:nowrap}
 
 footer{background:var(--deep);color:#e5d8ec}
+/* big scrolling text, first thing in the footer */
+.roll{overflow:hidden;padding:clamp(22px,2.4vw,36px) 0 clamp(26px,2.8vw,42px);border-bottom:1px solid #4a3259}
+.roll>div{display:flex;width:max-content;font:800 clamp(64px,11vw,180px)/1 Bricolage,sans-serif;letter-spacing:-.03em;animation:roll 40s linear infinite}.roll:hover>div{animation-play-state:paused}
+.roll span{display:flex;align-items:center;gap:.32em;padding-right:.32em;white-space:nowrap}.roll b{font-weight:inherit;color:#fff}.roll svg{width:.42em;height:.42em;flex:none;fill:var(--sun)}
+.roll em{font-style:normal;color:var(--deep);-webkit-text-stroke:4px var(--teal);paint-order:stroke fill}
+@keyframes roll{to{transform:translateX(-50%)}}
 footer .in{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:32px 48px;padding-block:clamp(36px,4.4vw,60px) 28px}
 footer img{width:132px}footer h2{font-size:18px;color:#fff;margin-bottom:8px;letter-spacing:-.01em}footer a{color:#e5d8ec;display:block;padding:7px 0;text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
 footer small{display:block;font-size:15px;padding-block:18px 26px;border-top:1px solid #4a3259}
@@ -143,4 +149,4 @@ footer small{display:block;font-size:15px;padding-block:18px 26px;border-top:1px
  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:45;padding-bottom:env(safe-area-inset-bottom)}.tabbar a{position:relative;display:grid;justify-items:center;gap:2px;padding:9px 0 8px;color:var(--deep);text-decoration:none;font-size:14px;font-weight:600}.tabbar a[aria-current]{color:var(--purple)}.tabbar b{position:absolute;top:4px;left:calc(50% + 6px);background:var(--clay);color:#fff;border-radius:10px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-size:13px}
  .top{position:static}.price s{margin-left:0}footer{padding-bottom:62px}.toast{bottom:78px;width:max-content}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

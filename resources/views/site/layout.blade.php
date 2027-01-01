@@ -39,7 +39,12 @@
 @if (session('status'))<div class="note" role="status"><div class="wrap">{{ session('status') }}</div></div>@endif
 <main id="main">@yield('content')</main>
 <div class="band" aria-hidden="true"></div>
-<footer><div class="wrap"><div class="in">
+<footer>
+@if ($c->scroll_1 || $c->scroll_2)
+@php $star = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z"/></svg>'; @endphp
+<div class="roll" aria-hidden="true"><div>@for ($i = 0; $i < 4; $i++)<span>@if ($c->scroll_1)<b>{{ $c->scroll_1 }}</b>{!! $star !!}@endif @if ($c->scroll_2)<em>{{ $c->scroll_2 }}</em>{!! $star !!}@endif</span>@endfor</div></div>
+@endif
+<div class="wrap"><div class="in">
     <div><img src="{{ asset('images/logo-teal.png') }}" alt="{{ $c->shop_name }}" width="132" height="132" loading="lazy"></div>
     <div><h2>Shop</h2><a href="{{ route('shop') }}">All products</a>@foreach ($navCategories->take(5) as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}">{{ $n->name }}</a>@endforeach</div>
     <div><h2>About</h2><a href="{{ route('home') }}#story">Our story</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#answers">Quick answers</a>@if ($hasBlog)<a href="{{ route('blog') }}">Blog</a>@endif @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif</div>

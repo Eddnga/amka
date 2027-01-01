@@ -50,6 +50,10 @@ class Content
             'faq_title' => ['Heading', 'text', 'Quick answers'],
             'faqs' => ['Questions and answers (one per line: Question | Answer)', 'list', "How do I order? | Add what you like to your basket and send it on WhatsApp or by email. We reply to confirm it with you.\nHow do I pay? | We send the payment details after we confirm your order. Please do not pay before that.\nHow much is delivery? | It depends on where you are. We tell you the cost before you pay, or you can pick up your order.\nCan I get another size or colour? | Often, yes. Message us on WhatsApp with what you have in mind."],
         ],
+        'Big scrolling text' => [
+            'scroll_1' => ['First words (empty both to hide it)', 'text', 'AMKA CREATIONS'],
+            'scroll_2' => ['Outlined words', 'text', 'HANDMADE IN KENYA'],
+        ],
         'Shop details' => [
             'shop_name' => ['Shop name', 'text', 'Amka Creations'],
             'main_site' => ['Main website link', 'url', 'https://therebirthofaqueen.com'],
