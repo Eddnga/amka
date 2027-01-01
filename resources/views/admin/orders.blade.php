@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Orders')
 @section('content')
-<div class="bar"><h1>Orders</h1><form class="acts" method="get"><input type="search" name="q" value="{{ $q }}" placeholder="Number, name or phone" aria-label="Search orders" style="width:250px"><button class="btn alt">Search</button></form></div>
+<div class="bar"><h1>Orders</h1>@if ($q !== '')<p>Results for “{{ $q }}”. <a href="{{ route('admin.orders') }}">Show all</a></p>@endif</div>
 <nav class="tabs" aria-label="Filter">@foreach (['open' => 'Open', 'new' => 'New', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'done' => 'Completed', 'cancelled' => 'Cancelled', 'pos' => 'POS sales', 'all' => 'All'] as $k => $l)<a href="{{ route('admin.orders', ['tab' => $k]) }}" @if ($tab === $k) aria-current="page" @endif>{{ $l }}@if (in_array($k, ['new', 'confirmed', 'ready']) && ($counts[$k] ?? 0)) ({{ $counts[$k] }})@endif</a>@endforeach</nav>
 <section class="card flush"><div class="scroll"><table>
 <thead><tr><th>Order</th><th>Customer</th><th>From</th><th>Status</th><th>Payment</th><th class="r">Total</th></tr></thead><tbody>

@@ -30,7 +30,7 @@ class DemoSeeder extends Seeder
         $shop = Supplier::create(['name' => 'Sample Textiles', 'phone' => '0700 000 001']);
         $tannery = Supplier::create(['name' => 'Sample Tannery', 'phone' => '0700 000 002']);
         $m = [];
-        foreach ([['Woven sisal panel', 'pieces', 10, 60, 250, $shop, 'INV-101'], ['Leather, brown', 'sq ft', 20, 120, 180, $tannery, 'INV-207'], ['Lining fabric', 'metres', 15, 40, 220, $shop, 'INV-101'], ['Thread', 'rolls', 5, 4, 150, $shop, 'INV-102'], ['Drawstring cord', 'metres', 10, 80, 30, $shop, 'INV-102'], ['Kitenge fabric', 'metres', 10, 30, 350, $shop, 'INV-103']] as [$n, $u, $low, $q, $c, $s, $ref]) {
+        foreach ([['Woven sisal panel', 'pieces', 10, 80, 250, $shop, 'INV-101'], ['Leather, brown', 'sq ft', 20, 120, 180, $tannery, 'INV-207'], ['Lining fabric', 'metres', 15, 40, 220, $shop, 'INV-101'], ['Thread', 'rolls', 5, 4, 150, $shop, 'INV-102'], ['Drawstring cord', 'metres', 10, 80, 30, $shop, 'INV-102'], ['Kitenge fabric', 'metres', 10, 30, 350, $shop, 'INV-103']] as [$n, $u, $low, $q, $c, $s, $ref]) {
             $m[$n] = Material::create(['name' => $n, 'unit' => $u, 'low_stock' => $low]);
             Stock::add($m[$n], $q, $c, 'received', null, ['supplier_id' => $s->id, 'reference' => $ref, 'received_on' => today()->subDays(12)]);
         }
@@ -65,7 +65,7 @@ class DemoSeeder extends Seeder
         $p[0]->update(['old_price' => 3800]);
 
         $v = fn ($i, $k = 0) => $p[$i]->variants()->get()[$k];
-        foreach ([[$v(0), 8], [$v(1), 6], [$v(1, 1), 4], [$v(2), 5], [$v(3), 3], [$v(4), 10]] as [$var, $n]) {
+        foreach ([[$v(0), 12], [$v(1), 10], [$v(1, 1), 4], [$v(2), 9], [$v(3), 3], [$v(4), 10]] as [$var, $n]) {
             $b = Production::plan(['variant_id' => $var->id, 'planned' => $n, 'team' => 'Team A']);
             Production::start($b);
             foreach (array_slice(Production::stages(), 1) as $s) {
@@ -83,6 +83,11 @@ class DemoSeeder extends Seeder
         $o = Orders::place([$v(2)->id => 1, $v(3)->id => 1], ['channel' => 'online', 'via' => 'whatsapp', 'customer' => 'Sample Buyer', 'phone' => '0700 000 003', 'delivery' => 'delivery', 'address' => 'Sample Street, Nairobi']);
         Orders::setStatus($o, 'confirmed');
         Orders::place([$v(5)->id => 2], ['channel' => 'online', 'via' => 'email', 'customer' => 'Another Buyer', 'phone' => '0700 000 004', 'email' => 'buyer@demo.test', 'delivery' => 'pickup', 'note' => 'Needed for a cooking class.']);
+        foreach ([1, 2, 3, 5, 6, 8, 9, 11, 12] as $d) {
+            $o = Orders::sell([$v($d % 3)->id => 1], [], 'mpesa', 'SAMPLE' . $d, null);
+            $o->forceFill(['created_at' => now()->subDays($d)])->save();
+            $o->payments()->update(['created_at' => now()->subDays($d)]);
+        }
         Auth::logout();
     }
 }

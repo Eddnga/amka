@@ -1,17 +1,20 @@
 @extends('admin.layout')
 @section('title', 'Today')
 @section('content')
-<div class="bar"><h1>{{ now()->format('l j F') }}</h1><div class="acts">
-    @if ($makes)<a class="btn alt" href="{{ route('admin.batches', ['qty' => 1]) }}">Plan a batch</a>@endif
-    @if ($sells)<a class="btn" href="{{ route('admin.pos') }}">Open the POS</a>@endif</div></div>
+@php $ico = fn ($n) => \App\Support\Icons::admin($n, 22); $hour = now()->hour; @endphp
+<section class="hello"><div><h1>{{ $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening') }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
+<p>{{ now()->format('l j F') }}@if ($sells). {{ $newCount ? $newCount . ($newCount === 1 ? ' new order is' : ' new orders are') . ' waiting for an answer.' : 'No new orders to answer.' }}@endif</p></div>
+<div class="acts">@if ($sells)<a class="btn sun" href="{{ route('admin.pos') }}">{!! $ico('grid') !!}Open the POS</a>@endif @if ($makes)<a class="btn white" href="{{ route('admin.batches', ['qty' => 1]) }}">{!! $ico('bolt') !!}Plan a batch</a>@endif
+@if (! $sells && ! $makes)<a class="btn sun" href="{{ route('admin.content') }}">{!! $ico('type') !!}Edit shop content</a><a class="btn white" href="{{ route('admin.products.index') }}">{!! $ico('box') !!}Edit products</a>@endif</div></section>
 @if ($sells)
-<div class="nums">
-    <div><b>{{ money($today) }}</b><span>sold today, {{ $todayCount }} {{ $todayCount === 1 ? 'order' : 'orders' }}</span></div>
-    <div><b>{{ money($month) }}</b><span>sold in {{ now()->format('F') }}</span></div>
-    <div><b>{{ money($owed) }}</b><span>still to be paid</span></div>
-    <div><b>{{ $newCount }}</b><span>new online {{ $newCount === 1 ? 'order' : 'orders' }} to answer</span></div>
+<div class="kpis">
+    <div><i>{!! $ico('trend') !!}</i><b>{{ money($today) }}</b><span>sold today, {{ $todayCount }} {{ $todayCount === 1 ? 'order' : 'orders' }}</span></div>
+    <div><i>{!! $ico('calendar') !!}</i><b>{{ money($month) }}</b><span>sold in {{ now()->format('F') }}</span></div>
+    <div><i>{!! $ico('file') !!}</i><b>{{ money($owed) }}</b><span>customers still owe</span></div>
+    <a href="{{ route('admin.orders', ['tab' => 'new']) }}"><i>{!! $ico('inbox') !!}</i><b>{{ $newCount }}</b><span>new {{ $newCount === 1 ? 'order' : 'orders' }} to answer</span></a>
 </div>
-@if ($received->isNotEmpty())<p class="soft">Received today: @foreach ($received as $m => $t)<b style="color:var(--deep)">{{ \App\Models\Payment::METHODS[$m] ?? $m }} {{ money($t) }}</b>@if (! $loop->last), @endif @endforeach</p>@endif
+<div class="wide"><section class="card"><h2>Sales, last 14 days</h2><div class="days" role="img" aria-label="Sales each day: {{ $days->map(fn ($t, $d) => $d . ' ' . money($t))->implode(', ') }}">@foreach ($days as $d => $t)<div title="{{ $d }}: {{ money($t) }}"><i style="height:{{ $days->max() > 0 ? round($t / $days->max() * 100) : 0 }}%"></i><span>{{ \Illuminate\Support\Str::before($d, ' ') }}</span></div>@endforeach</div></section>
+<section class="card"><h2>Received today</h2><div class="kv">@foreach (\App\Models\Payment::METHODS as $k => $l)<div><span>{{ $l }}</span><b>{{ money($received[$k] ?? 0) }}</b></div>@endforeach<div class="t"><span>Total</span><span>{{ money($received->sum()) }}</span></div></div></section></div>
 @endif
 <div class="cols">
 @if ($sells)
@@ -39,5 +42,4 @@
 </section>
 @endif
 </div>
-@if (! $sells && ! $makes)<div class="acts"><a class="btn" href="{{ route('admin.content') }}">Edit the shop's words and pictures</a><a class="btn alt" href="{{ route('admin.products.index') }}">Edit product descriptions</a></div>@endif
 @endsection

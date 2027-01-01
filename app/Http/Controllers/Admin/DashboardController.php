@@ -20,6 +20,7 @@ class DashboardController extends Controller
             'today' => $sells ? $sold()->where('created_at', '>=', today())->sum('total') : 0,
             'todayCount' => $sells ? $sold()->where('created_at', '>=', today())->count() : 0,
             'month' => $sells ? $sold()->where('created_at', '>=', now()->startOfMonth())->sum('total') : 0,
+            'days' => $sells ? $this->days($sold()) : collect(),
             'owed' => $sells ? Order::whereIn('status', ['confirmed', 'ready', 'done'])->whereColumn('paid', '<', 'total')->get()->sum(fn ($o) => $o->balance()) : 0,
             'received' => $sells ? Payment::where('created_at', '>=', today())->selectRaw('method, sum(amount) as total')->groupBy('method')->pluck('total', 'method') : collect(),
             'waiting' => $sells ? Order::with('items')->whereIn('status', ['new', 'confirmed', 'ready'])->oldest()->take(8)->get() : collect(),
@@ -28,5 +29,13 @@ class DashboardController extends Controller
             'lowMaterials' => $makes ? Material::whereColumn('stock', '<=', 'low_stock')->orderBy('name')->get() : collect(),
             'lowProducts' => $makes ? Product::with('variants')->orderBy('name')->get()->filter->isLow()->take(10) : collect(),
         ]);
+    }
+
+    /** Sales for each of the last 14 days: ["2 Jan" => 5300, ...], with a 0 for quiet days */
+    private function days($orders)
+    {
+        $sums = $orders->where('created_at', '>=', today()->subDays(13))->get(['created_at', 'total'])->groupBy(fn ($o) => $o->created_at->format('j M'))->map->sum('total');
+
+        return collect(range(13, 0))->mapWithKeys(fn ($i) => [$d = today()->subDays($i)->format('j M') => $sums[$d] ?? 0]);
     }
 }

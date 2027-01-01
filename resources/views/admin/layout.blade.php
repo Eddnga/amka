@@ -10,29 +10,43 @@
     $u = auth()->user();
     $new = $u->can_do('cashier') ? \App\Models\Order::where('status', 'new')->count() : 0;
     $nav = [
-        ['admin.home', 'Today', 'home', []], ['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']],
-        ['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'briefcase', ['production']],
-        ['admin.trace', 'Trace', 'search', ['production']], ['admin.reports', 'Reports', 'chart', ['admin']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.users', 'People', 'users', ['admin']],
+        '' => [['admin.home', 'Today', 'home', []]],
+        'Sell' => [['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']]],
+        'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'briefcase', ['production']], ['admin.trace', 'Trace', 'search', ['production']]],
+        'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']]],
+        'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.users', 'People', 'users', ['admin']]],
     ];
+    $nav = array_filter(array_map(fn ($g) => array_filter($g, fn ($i) => ! $i[3] || $u->can_do(...$i[3])), $nav));
+    $on = fn ($r) => request()->routeIs($r, str_replace('.index', '', $r) . '.*');
+    $ico = fn ($n, $z = 20) => \App\Support\Icons::admin($n, $z);
 @endphp
 <div class="app">
 <aside class="side" id="side">
-    <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('images/mark-teal.png') }}" alt="">{{ $c->shop_name }}</a>
-    @foreach ($nav as [$r, $label, $icon, $roles])
-        @if (! $roles || $u->can_do(...$roles))<a class="nav" href="{{ route($r) }}" @if (request()->routeIs($r, str_replace('.index', '', $r) . '.*')) aria-current="page" @endif>{!! \App\Support\Icons::admin($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif</a>@endif
+    <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('images/mark.png') }}" alt="">{{ $c->shop_name }}</a>
+    @foreach ($nav as $group => $links)
+        @if ($group)<h2>{{ $group }}</h2>@endif
+        @foreach ($links as [$r, $label, $icon])<a class="nav" href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif</a>@endforeach
     @endforeach
     <div class="gap"></div>
     <a class="nav" href="{{ route('home') }}" target="_blank">{!! \App\Support\Icons::admin('external') !!}View shop</a>
     <button class="nav" data-open="my-password">{!! \App\Support\Icons::admin('key') !!}My password</button>
     <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="nav">{!! \App\Support\Icons::admin('logout') !!}Sign out</button></form>
 </aside>
+<div style="min-width:0">
+<div class="topbar">
+    @if ($u->can_do('cashier'))<form action="{{ route('admin.orders') }}" role="search"><input type="search" name="q" value="{{ request()->routeIs('admin.orders') ? request('q') : '' }}" placeholder="Find an order, name or phone" aria-label="Find an order"><button aria-label="Search">{!! $ico('search') !!}</button></form>@endif
+    <div class="me"><span>{{ $u->name }}<small>{{ \Illuminate\Support\Str::before(\App\Models\User::ROLES[$u->role] ?? '', ' (') }}</small></span><i aria-hidden="true">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</i></div>
+</div>
 <main class="main">
-    <button class="btn alt menu-btn" data-menu>{!! \App\Support\Icons::admin('menu') !!}Menu</button>
     @if (session('status'))<p class="flash" role="status">{{ session('status') }}</p>@endif
     @if ($errors->any())<div class="flash bad" role="alert">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
     @yield('content')
-</main>
+</main></div>
 </div>
+<nav class="tabbar" aria-label="Quick menu">
+    @foreach (collect($nav)->flatten(1)->take(4) as [$r, $label, $icon])<a href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon, 22) !!}{{ $label }}</a>@endforeach
+    <button type="button" data-menu>{!! $ico('menu', 22) !!}More</button>
+</nav>
 <x-modal id="my-password" title="Change my password">
     <form method="post" action="{{ route('admin.password') }}">@csrf
         <label class="f">Password now<input type="password" name="current_password" required autocomplete="current-password"></label>
