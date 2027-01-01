@@ -5,7 +5,8 @@
 <section class="hello"><div><h1>{{ $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening') }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
 <p>{{ now()->format('l j F') }}@if ($sells). {{ $newCount ? $newCount . ($newCount === 1 ? ' new order is' : ' new orders are') . ' waiting for an answer.' : 'No new orders to answer.' }}@endif</p></div>
 <div class="acts">@if ($sells)<a class="btn sun" href="{{ route('admin.pos') }}">{!! $ico('grid') !!}Open the POS</a>@endif @if ($makes)<a class="btn white" href="{{ route('admin.batches', ['qty' => 1]) }}">{!! $ico('bolt') !!}Plan a batch</a>@endif
-@if (! $sells && ! $makes)<a class="btn sun" href="{{ route('admin.content') }}">{!! $ico('type') !!}Edit shop content</a><a class="btn white" href="{{ route('admin.products.index') }}">{!! $ico('box') !!}Edit products</a>@endif</div></section>
+@if ($stores && ! $makes)<a class="btn sun" href="{{ route('admin.inventory.desk') }}">{!! $ico('pen') !!}Open the store desk</a>@endif
+@if (auth()->user()->role === 'editor')<a class="btn sun" href="{{ route('admin.content') }}">{!! $ico('type') !!}Edit shop content</a><a class="btn white" href="{{ route('admin.products.index') }}">{!! $ico('box') !!}Edit products</a>@endif</div></section>
 @if ($sells)
 <div class="kpis">
     <div><i>{!! $ico('trend') !!}</i><b>{{ money($today) }}</b><span>sold today, {{ $todayCount }} {{ $todayCount === 1 ? 'order' : 'orders' }}</span></div>
@@ -28,10 +29,16 @@
     @if ($batches->isEmpty())<p class="soft" style="padding:0 20px 20px">Nothing is being made right now.</p>@else
     <table><tbody>@foreach ($batches as $b)<tr><td><a href="{{ route('admin.batches.show', $b) }}"><b>{{ $b->variant->label() }}</b></a><br><span class="soft">{{ $b->code }}, {{ $b->planned }} pcs</span></td><td class="r"><span class="tag {{ $b->status }}">{{ $b->stage ?? 'Planned' }}</span>@if ($b->due_on)<br><span class="{{ $b->isLate() ? 'red' : 'soft' }}">{{ $b->isLate() ? 'Late, due' : 'Due' }} {{ $b->due_on->format('j M') }}</span>@endif</td></tr>@endforeach</tbody></table>@endif
 </section>
+@endif
+@if ($stores)
+@if ($asks->isNotEmpty() || $late->isNotEmpty())<section class="card flush"><div class="bar"><h2>The store</h2><a href="{{ route('admin.inventory') }}">Inventory</a></div><table><tbody>
+    @foreach ($asks as $r)<tr><td><a href="{{ route('admin.inventory', ['tab' => 'requests']) }}"><b>{{ $r->item->amount($r->quantity) }} {{ $r->item->name }}</b></a><br><span class="soft">{{ $r->user->name }} asked {{ $r->created_at->diffForHumans() }}</span></td><td class="r"><span class="tag new">Asked</span></td></tr>@endforeach
+    @foreach ($late as $r)<tr><td><a href="{{ route('admin.inventory', ['tab' => 'out']) }}"><b>{{ $r['item']->name }}</b></a><br><span class="soft">With {{ $r['name'] }}</span></td><td class="r"><span class="tag bad">Due {{ $r['due']->format('j M') }}</span></td></tr>@endforeach</tbody></table></section>@endif
 <section class="card flush"><div class="bar"><h2>Running low</h2></div>
-    @if ($lowMaterials->isEmpty() && $lowProducts->isEmpty())<p class="soft" style="padding:0 20px 20px">Nothing is running low.</p>@else
+    @if ($lowMaterials->isEmpty() && $lowProducts->isEmpty() && $lowItems->isEmpty())<p class="soft" style="padding:0 20px 20px">Nothing is running low.</p>@else
     <table><tbody>
     @foreach ($lowMaterials as $m)<tr><td><a href="{{ route('admin.materials.show', $m) }}">{{ $m->name }}</a><br><span class="soft">Material</span></td><td class="r"><b class="{{ $m->stock <= 0 ? 'red' : 'amber' }}">{{ qty($m->stock) }} {{ $m->unit }}</b></td></tr>@endforeach
+    @foreach ($lowItems as $i)<tr><td><a href="{{ route('admin.inventory.item', $i) }}">{{ $i->name }}</a><br><span class="soft">Store item</span></td><td class="r"><b class="{{ $i->quantity <= 0 ? 'red' : 'amber' }}">{{ $i->amount() }}</b></td></tr>@endforeach
     @foreach ($lowProducts as $p)<tr><td><a href="{{ route('admin.products.edit', $p) }}">{{ $p->name }}</a><br><span class="soft">Product</span></td><td class="r"><b class="{{ $p->stock() <= 0 ? 'red' : 'amber' }}">{{ qty($p->stock()) }} pcs</b></td></tr>@endforeach
     </tbody></table>@endif
 </section>

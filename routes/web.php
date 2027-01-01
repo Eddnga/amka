@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{ShopController, CheckoutController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, CategoryController, ContentController, DashboardController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, CategoryController, ContentController, DashboardController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -30,6 +30,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', DashboardController::class)->name('home');
         Route::post('password', [UserController::class, 'password'])->name('password');
 
+        // The store: everyone can look, ask and see what they hold; the store team runs it
+        Route::controller(InventoryController::class)->prefix('inventory')->name('inventory')->group(function () {
+            Route::get('/', 'index');
+            Route::post('items/{item}/ask', 'ask')->name('.ask');
+            Route::post('requests/{ask}/cancel', 'cancel')->name('.cancel');
+            Route::get('slips/{slip:number}', 'slip')->name('.slip');
+            Route::middleware('role:store,production')->group(function () {
+                Route::get('desk', 'desk')->name('.desk');
+                Route::post('desk', 'log')->name('.log');
+                Route::post('items', 'store')->name('.store');
+                Route::get('items/{item}', 'show')->name('.item');
+                Route::put('items/{item}', 'update')->name('.update');
+                Route::post('items/{item}/receive', 'receive')->name('.receive');
+                Route::post('items/{item}/count', 'count')->name('.count');
+                Route::post('requests/{ask}/give', 'give')->name('.give');
+                Route::post('requests/{ask}/decline', 'decline')->name('.decline');
+            });
+        });
+
         Route::middleware('role:cashier')->group(function () {
             Route::get('pos', [PosController::class, 'index'])->name('pos');
             Route::post('pos', [PosController::class, 'sell'])->name('pos.sell');
@@ -54,11 +73,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
         });
 
-        Route::middleware('role:production')->group(function () {
-            Route::resource('products', ProductController::class)->except('show', 'index', 'edit');
-            Route::post('variants/{variant}/stock', [ProductController::class, 'stock'])->name('variants.stock');
-            Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
-
+        Route::middleware('role:production,store')->group(function () {
             Route::get('materials', [MaterialController::class, 'index'])->name('materials');
             Route::post('materials', [MaterialController::class, 'store'])->name('materials.store');
             Route::get('materials/{material}', [MaterialController::class, 'show'])->name('materials.show');
@@ -68,6 +83,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('materials/{material}/stock', [MaterialController::class, 'stock'])->name('materials.stock');
             Route::post('suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
             Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        });
+
+        Route::middleware('role:production')->group(function () {
+            Route::resource('products', ProductController::class)->except('show', 'index', 'edit');
+            Route::post('variants/{variant}/stock', [ProductController::class, 'stock'])->name('variants.stock');
+            Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
             Route::get('production', [BatchController::class, 'index'])->name('batches');
             Route::post('production', [BatchController::class, 'store'])->name('batches.store');

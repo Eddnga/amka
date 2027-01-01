@@ -12,12 +12,14 @@
     $nav = [
         '' => [['admin.home', 'Today', 'home', []]],
         'Sell' => [['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']]],
-        'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'briefcase', ['production']], ['admin.trace', 'Trace', 'search', ['production']]],
+        'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'layers', ['production', 'store']], ['admin.trace', 'Trace', 'search', ['production']]],
+        'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production']]],
         'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']]],
         'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.users', 'People', 'users', ['admin']]],
     ];
     $nav = array_filter(array_map(fn ($g) => array_filter($g, fn ($i) => ! $i[3] || $u->can_do(...$i[3])), $nav));
-    $on = fn ($r) => request()->routeIs($r, str_replace('.index', '', $r) . '.*');
+    $asks = $u->can_do('store', 'production') ? \App\Models\InventoryRequest::where('status', 'waiting')->count() : 0;
+    $on = fn ($r) => $r === 'admin.inventory' ? request()->routeIs('admin.inventory*') && ! request()->routeIs('admin.inventory.desk') : request()->routeIs($r, str_replace('.index', '', $r) . '.*');
     $ico = fn ($n, $z = 20) => \App\Support\Icons::admin($n, $z);
 @endphp
 <div class="app">
@@ -25,7 +27,7 @@
     <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('images/mark.png') }}" alt="">{{ $c->shop_name }}</a>
     @foreach ($nav as $group => $links)
         @if ($group)<h2>{{ $group }}</h2>@endif
-        @foreach ($links as [$r, $label, $icon])<a class="nav" href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif</a>@endforeach
+        @foreach ($links as [$r, $label, $icon])<a class="nav" href="{{ route($r) }}" @if ($on($r)) aria-current="page" @endif>{!! $ico($icon) !!}{{ $label }}@if ($r === 'admin.orders' && $new)<b>{{ $new }}</b>@endif @if ($r === 'admin.inventory' && $asks)<b>{{ $asks }}</b>@endif</a>@endforeach
     @endforeach
     <div class="gap"></div>
     <a class="nav" href="{{ route('home') }}" target="_blank">{!! \App\Support\Icons::admin('external') !!}View shop</a>

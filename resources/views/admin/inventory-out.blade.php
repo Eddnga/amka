@@ -1,0 +1,6 @@
+<div class="scroll"><table class="phone"><tbody>
+@forelse ($rows as $r)<tr><td><b>{{ $r['item']->amount($r['qty']) }} {{ $r['item']->name }}</b><br><span class="soft">@if ($who)With {{ $r['name'] }}{{ $r['phone'] ? ', ' . $r['phone'] : '' }}, @endif since {{ $r['since']->format('j M') }}</span></td>
+<td class="r">@if ($r['due'])<span class="tag {{ $r['late'] ? 'bad' : '' }}">{{ $r['late'] ? 'Late, due' : 'Due' }} {{ $r['due']->format('j M') }}</span>@else<span class="soft">No date</span>@endif</td>
+@if ($who)<td class="r"><form method="post" action="{{ route('admin.inventory.log') }}" data-confirm="{{ $r['name'] }} brought back {{ $r['item']->amount($r['qty']) }} of {{ $r['item']->name }}?">@csrf<input type="hidden" name="direction" value="back">@if ($r['person_id'])<input type="hidden" name="person_id" value="{{ $r['person_id'] }}">@else<input type="hidden" name="name" value="{{ $r['name'] }}">@endif<input type="hidden" name="lines[0][id]" value="{{ $r['item']->id }}"><input type="hidden" name="lines[0][qty]" value="{{ $r['qty'] }}"><button class="btn alt">Returned</button></form></td>@endif</tr>
+@empty<tr><td class="soft">{{ $who ? 'Nothing is out right now.' : 'You are not holding anything that must come back.' }}</td></tr>@endforelse
+</tbody></table></div>

@@ -45,7 +45,7 @@ Keep these codes out of chats.
 ## 5. First things to do in the dashboard
 
 1. **Shop content**: check the WhatsApp number and the order email, then send yourself a test order.
-2. **People**: add a cashier and someone for production, each with their own sign-in.
+2. **People**: add a cashier, a storekeeper and someone for production, each with their own sign-in.
 3. **Materials**: add suppliers and materials, and receive what is in the store today.
 4. **Products**: add each product with a photo, price and recipe. For pieces already made, use Stock → Correct → "Already had these".
 5. Before opening, cancel the test order.

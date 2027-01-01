@@ -22,6 +22,8 @@ class Icons
 
     /** Icons for the admin menu and buttons */
     public const ADMIN = [
+        'layers' => '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>',
+        'pen' => '<rect x="4" y="3" width="13" height="18" rx="2"/><path d="M8 8h5M8 12h3M12 17l7.500-7.500 2 2L14 19h-2z"/>',
         'heart' => '<path d="M12 20C5 15.5 2.500 12 2.500 8.800A4.800 4.800 0 0 1 12 7a4.800 4.800 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20z"/>',
         'bag' => '<path d="M5 8h14l1 12H4z"/><path d="M8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',
         'home' => '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',

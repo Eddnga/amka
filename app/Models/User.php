@@ -11,6 +11,7 @@ class User extends Authenticatable
         'admin' => 'Admin (everything)',
         'production' => 'Production (materials, batches, products)',
         'cashier' => 'Cashier (POS and orders)',
+        'store' => 'Storekeeper (inventory and raw materials)',
         'editor' => 'Editor (shop words and pictures only)',
     ];
 

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Category, Material, Product, Supplier, User, Variant};
-use App\Support\{Orders, Production, Stock};
+use App\Models\{Category, InventoryItem, InventoryRequest, Material, Product, Supplier, User, Variant};
+use App\Support\{Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\{Auth, File};
 
@@ -22,7 +22,7 @@ class DemoSeeder extends Seeder
             return;
         }
         $this->call(DatabaseSeeder::class);
-        foreach ([['Demo Admin', 'admin@demo.test', 'admin'], ['Demo Production', 'production@demo.test', 'production'], ['Demo Cashier', 'cashier@demo.test', 'cashier'], ['Demo Editor', 'editor@demo.test', 'editor']] as [$n, $e, $r]) {
+        foreach ([['Demo Admin', 'admin@demo.test', 'admin'], ['Demo Production', 'production@demo.test', 'production'], ['Demo Cashier', 'cashier@demo.test', 'cashier'], ['Demo Editor', 'editor@demo.test', 'editor'], ['Demo Storekeeper', 'store@demo.test', 'store']] as [$n, $e, $r]) {
             User::create(['name' => $n, 'email' => $e, 'password' => 'demo-password', 'role' => $r]);
         }
         Auth::login(User::first());
@@ -88,6 +88,18 @@ class DemoSeeder extends Seeder
             $o->forceFill(['created_at' => now()->subDays($d)])->save();
             $o->payments()->update(['created_at' => now()->subDays($d)]);
         }
+        $it = [];
+        foreach ([['Sewing machine, portable', 'SM-01', 'Machines', 'pcs', 4, 0, 18000, true, 'Store room'], ['Tailoring scissors', 'TS-10', 'Tools', 'pcs', 12, 3, 650, true, 'Shelf A'], ['Leather punch set', 'LP-02', 'Tools', 'sets', 3, 1, 1400, true, 'Shelf A'],
+            ['Measuring tape', 'MT-05', 'Tools', 'pcs', 15, 4, 120, true, 'Shelf A'], ['Machine needles', 'MN-90', 'Supplies', 'packets', 6, 8, 150, false, 'Drawer 2'], ['Gift bags, white', 'GB-20', 'Packaging', 'pcs', 200, 50, 35, false, 'Shelf C'], ['Receipt rolls', 'RR-80', 'Office', 'rolls', 10, 3, 90, false, 'Drawer 1']] as [$n, $code, $cat, $unit, $qty, $low, $cost, $back, $where]) {
+            $it[$n] = InventoryItem::create(['name' => $n, 'code' => $code, 'category' => $cat, 'unit' => $unit, 'low_level' => $low, 'unit_cost' => $cost, 'returnable' => $back, 'location' => $where]);
+            Inventory::receive($it[$n], $qty, 'Sample stock');
+        }
+        $maker = User::where('role', 'production')->first();
+        $desk = fn ($who, $n, $q, $due = null) => Inventory::desk('out', $who, [['id' => $it[$n]->id, 'qty' => $q, 'due' => $due]]);
+        $desk(['person_id' => $maker->id, 'note' => 'For Team A'], 'Tailoring scissors', 3, today()->addDays(3)->toDateString());
+        $desk(['name' => 'Sample Trainee', 'phone' => '0700 000 005'], 'Measuring tape', 1, today()->subDays(2)->toDateString());
+        $desk(['person_id' => $maker->id], 'Gift bags, white', 40);
+        InventoryRequest::create(['item_id' => $it['Receipt rolls']->id, 'quantity' => 2, 'user_id' => User::where('role', 'cashier')->value('id'), 'reason' => 'The POS printer is almost out']);
         Auth::logout();
     }
 }

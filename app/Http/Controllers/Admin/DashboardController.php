@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Batch, Material, Order, Payment, Product};
+use App\Support\Inventory;
+use App\Models\{Batch, InventoryItem, InventoryRequest, Material, Order, Payment, Product};
 
 class DashboardController extends Controller
 {
@@ -16,6 +17,10 @@ class DashboardController extends Controller
 
         return view('admin.home', [
             'needsWords' => $u->can_do('editor') ? Product::orderBy('name')->get()->filter(fn ($p) => ! $p->photo() || ! $p->description)->take(10) : collect(),
+            'stores' => $stores = Inventory::runsStore($u),
+            'asks' => $stores ? InventoryRequest::with('item', 'user')->where('status', 'waiting')->oldest('id')->take(6)->get() : collect(),
+            'late' => $stores ? Inventory::out()->where('late', true)->take(6) : collect(),
+            'lowItems' => $stores ? InventoryItem::low()->orderBy('name')->get() : collect(),
             'sells' => $sells, 'makes' => $makes,
             'today' => $sells ? $sold()->where('created_at', '>=', today())->sum('total') : 0,
             'todayCount' => $sells ? $sold()->where('created_at', '>=', today())->count() : 0,
@@ -26,7 +31,7 @@ class DashboardController extends Controller
             'waiting' => $sells ? Order::with('items')->whereIn('status', ['new', 'confirmed', 'ready'])->oldest()->take(8)->get() : collect(),
             'newCount' => $sells ? Order::where('status', 'new')->count() : 0,
             'batches' => $makes ? Batch::with('variant.product')->whereIn('status', ['planned', 'active'])->orderByRaw('due_on is null')->orderBy('due_on')->take(8)->get() : collect(),
-            'lowMaterials' => $makes ? Material::whereColumn('stock', '<=', 'low_stock')->orderBy('name')->get() : collect(),
+            'lowMaterials' => $makes || $u->can_do('store') ? Material::whereColumn('stock', '<=', 'low_stock')->orderBy('name')->get() : collect(),
             'lowProducts' => $makes ? Product::with('variants')->orderBy('name')->get()->filter->isLow()->take(10) : collect(),
         ]);
     }
