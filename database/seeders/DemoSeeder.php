@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Category, InventoryItem, InventoryRequest, Material, Newsletter, Product, Subscriber, Supplier, User, Variant};
-use App\Support\{Deliveries, Inventory, Orders, Production, Stock};
+use App\Models\{Category, Designer, HubPlan, InventoryItem, InventoryRequest, Material, Newsletter, Product, Subscriber, Supplier, User, Variant};
+use App\Support\{Deliveries, Hub, Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{Auth, DB, File};
@@ -113,6 +113,17 @@ class DemoSeeder extends Seeder
         $desk(['name' => 'Sample Trainee', 'phone' => '0700 000 005'], 'Measuring tape', 1, today()->subDays(2)->toDateString());
         $desk(['person_id' => $maker->id], 'Gift bags, white', 40);
         InventoryRequest::create(['item_id' => $it['Receipt rolls']->id, 'quantity' => 2, 'user_id' => User::where('role', 'cashier')->value('id'), 'reason' => 'The POS printer is almost out']);
+        [$day, $month] = [HubPlan::create(['name' => 'Daily desk', 'period' => 'day', 'price' => 500]), HubPlan::create(['name' => 'Monthly desk', 'period' => 'month', 'price' => 8000])];
+        HubPlan::create(['name' => 'Yearly desk', 'period' => 'year', 'price' => 80000]);
+        $wanja = Designer::create(['name' => 'Sample Wanja', 'phone' => '0700 000 011', 'craft' => 'Kitenge dresses']);
+        Hub::book($wanja, $month, today()->subDays(26));
+        Hub::pay($wanja, 8000, 'mpesa', 'SAMPLE1');
+        Hub::checkIn($wanja, null);
+        $juma = Designer::create(['name' => 'Sample Juma', 'phone' => '0700 000 012', 'craft' => 'Leather bags']);
+        Hub::checkIn($juma, $day);
+        Hub::giveMaterial($juma, Material::where('stock', '>', 3)->orderBy('id')->first(), 2, null);
+        Hub::good($juma->goods()->create(['name' => 'Cow hide, brown', 'unit' => 'sq ft']), 'brought', 20);
+        Hub::good($juma->goods()->first(), 'used', 6, 'Two bags');
         // Made-up visits, so Visitor insights has something to show
         $seen = [];
         foreach (range(0, 29) as $d) {

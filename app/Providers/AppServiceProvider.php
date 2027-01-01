@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
         Model::preventLazyLoading($this->app->runningUnitTests());
-        Relation::enforceMorphMap(['material' => Material::class, 'variant' => Variant::class, 'batch' => Batch::class, 'order' => Order::class]);
+        Relation::enforceMorphMap(['material' => Material::class, 'variant' => Variant::class, 'batch' => Batch::class, 'order' => Order::class, 'hub_charge' => \App\Models\HubCharge::class]);
 
         Mail::extend('bridge', fn (array $c) => new \App\Mail\Transport\BridgeTransport((string) ($c['url'] ?? ''), (string) ($c['key'] ?? ''), (int) ($c['timeout'] ?? 15)));
 

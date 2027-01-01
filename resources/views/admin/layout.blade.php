@@ -14,6 +14,7 @@
         '' => [['admin.home', 'Today', 'home', []]],
         'Sell' => [['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']]],
         'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'layers', ['production', 'store']], ['admin.trace', 'Trace', 'search', ['production']]],
+        'Hub' => [['admin.hub', 'Designer hub', 'scissors', ['cashier', 'production', 'store']]],
         'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.deliveries', 'Deliveries', 'truck', ['store', 'production']], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production'], 1]],
         'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.blog', 'Blog', 'edit', ['editor']], ['admin.newsletters', 'Newsletter', 'mail', ['editor']]],
         'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.insights', 'Visitor insights', 'globe', ['admin']], ['admin.users', 'People', 'users', ['admin']], ['admin.settings', 'Site settings', 'settings', ['admin']]],

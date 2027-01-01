@@ -9,6 +9,7 @@ class Movement extends Model
     public const REASONS = [
         'received' => 'Delivery received', 'opening' => 'Counted in', 'used' => 'Used in production', 'unused' => 'Returned unused',
         'produced' => 'Finished batch', 'sold' => 'Sold', 'returned' => 'Order cancelled', 'damaged' => 'Damaged or lost', 'count' => 'Count correction', 'gift' => 'Gift or sample',
+        'designer' => 'Used by a hub designer', 'designer_back' => 'Brought back by a designer',
     ];
 
     protected $fillable = ['item_type', 'item_id', 'lot_id', 'qty', 'unit_cost', 'reason', 'ref_type', 'ref_id', 'note', 'user_id'];

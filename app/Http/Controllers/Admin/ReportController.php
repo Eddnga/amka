@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Batch, Lot, Order, OrderItem, Payment};
+use App\Models\{Batch, HubCharge, HubPayment, Lot, Order, OrderItem, Payment};
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -17,7 +17,11 @@ class ReportController extends Controller
         $days = $from->diffInDays($to) > 62 ? 'Y-m' : 'Y-m-d';
         $batches = Batch::where('status', 'done')->whereBetween('finished_at', [$from, $to])->get();
 
+        $hub = HubCharge::whereNull('cancelled_at')->whereBetween('charged_on', [$from, $to])->get();
+        $hubPaid = HubPayment::whereNull('cancelled_at')->whereBetween('created_at', [$from, $to])->get();
+
         return view('admin.reports', [
+            'hub' => ['fees' => $hub->whereIn('kind', ['day', 'stay'])->sum('amount'), 'material' => $hub->where('kind', 'material')->sum('amount'), 'cost' => $hub->sum('cost'), 'other' => $hub->where('kind', 'other')->sum('amount'), 'paid' => $hubPaid->sum('amount')],
             'from' => $from, 'to' => $to,
             'total' => $orders->sum('total'), 'count' => $orders->count(),
             // Profit counts only orders whose goods have left stock, because only those have a known cost
@@ -25,7 +29,7 @@ class ReportController extends Controller
             'channels' => $orders->groupBy('channel')->map->sum('total'),
             'series' => $orders->sortBy('created_at')->groupBy(fn ($o) => $o->created_at->format($days))->map->sum('total'),
             'products' => $items->groupBy('name')->map(fn ($r) => ['qty' => $r->sum('qty'), 'sales' => $r->sum(fn ($i) => $i->qty * $i->price), 'cost' => $r->sum('cost')])->sortByDesc('sales')->take(20),
-            'payments' => Payment::whereBetween('created_at', [$from, $to])->get()->groupBy('method')->map->sum('amount'),
+            'payments' => Payment::whereBetween('created_at', [$from, $to])->get()->toBase()->concat($hubPaid)->groupBy('method')->map->sum('amount'),
             'cashiers' => $orders->where('channel', 'pos')->load('user')->groupBy(fn ($o) => $o->user?->name ?? 'Unknown')->map(fn ($r) => ['count' => $r->count(), 'total' => $r->sum('total')]),
             'made' => $batches->sum('good'), 'rejected' => $batches->sum('rejected'), 'productionCost' => $batches->sum(fn ($b) => $b->totalCost()),
             'stockValue' => Lot::where('remaining', '>', 0)->selectRaw('item_type, sum(remaining * unit_cost) as value')->groupBy('item_type')->pluck('value', 'item_type'),

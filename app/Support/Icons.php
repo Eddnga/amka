@@ -22,6 +22,7 @@ class Icons
 
     /** Icons for the admin menu and buttons */
     public const ADMIN = [
+        'scissors' => '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.500 7.800L20 17M8.500 16.200L20 7"/>',
         'truck' => '<path d="M2 6h12v10H2zM14 10h4l4 3.500V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
         'layers' => '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>',
         'pen' => '<rect x="4" y="3" width="13" height="18" rx="2"/><path d="M8 8h5M8 12h3M12 17l7.500-7.500 2 2L14 19h-2z"/>',

@@ -58,7 +58,7 @@ class Stock
     {
         return DB::transaction(function () use ($ref, $reason, $onlyItem, $qty) {
             $value = 0.0;
-            $net = Movement::whereMorphedTo('ref', $ref)->whereIn('reason', ['used', 'unused', 'sold', 'returned'])
+            $net = Movement::whereMorphedTo('ref', $ref)->whereIn('reason', ['used', 'unused', 'sold', 'returned', 'designer', 'designer_back'])
                 ->when($onlyItem, fn ($q) => $q->whereMorphedTo('item', $onlyItem))
                 ->with(['lot', 'item'])->orderByDesc('id')->get()->groupBy('lot_id');
             $left = $qty ?? INF;

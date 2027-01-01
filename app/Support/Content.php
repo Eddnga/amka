@@ -93,6 +93,10 @@ class Content
             'bing_verification' => ['Bing Webmaster code (paste the whole tag or just the code)', 'text', ''],
             'ga_id' => ['Google Analytics ID, like G-AB12CD34EF. It uses cookies; Visitor insights works without it', 'text', ''],
         ],
+        'Designer hub' => [
+            'hub_margin' => ['Added to the cost of Amka\'s material when a designer takes it, in percent', 'text', '20'],
+            'hub_note' => ['Line at the bottom of a designer\'s statement, like how to pay', 'text', ''],
+        ],
         'Newsletter' => [
             'newsletter_per_hour' => ['Most newsletter emails to send in one hour. Your hosting has a limit; ask them, and stay well under it', 'text', '100'],
             'newsletter_foot' => ['Line at the bottom of every newsletter, saying who it is from', 'text', 'Amka Creations, a social enterprise of Rebirth of a Queen, Kenya'],

@@ -1,0 +1,3 @@
+@php $must = $must ?? false; @endphp
+<div class="g2"><label class="f">{{ $must ? 'Amount' : 'Paid now' }}@unless ($must)<small>Leave empty to add it to the bill</small>@else<small>KSh</small>@endunless<input type="number" step="any" min="0" name="paid" value="{{ $paid ?? '' }}" @required($must)></label><label class="f">How<small>&nbsp;</small><select name="method">@foreach (\App\Models\Payment::METHODS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label></div>
+<label class="f">M-Pesa code or reference<input name="reference" maxlength="80" autocomplete="off"></label>

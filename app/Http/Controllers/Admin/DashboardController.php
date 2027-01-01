@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\Inventory;
-use App\Models\{Batch, InventoryItem, InventoryRequest, Material, Order, Payment, Product};
+use App\Models\{Batch, Designer, HubPayment, HubVisit, InventoryItem, InventoryRequest, Material, Order, Payment, Product};
 
 class DashboardController extends Controller
 {
@@ -27,7 +27,9 @@ class DashboardController extends Controller
             'month' => $sells ? $sold()->where('created_at', '>=', now()->startOfMonth())->sum('total') : 0,
             'days' => $sells ? $this->days($sold()) : collect(),
             'owed' => $sells ? Order::whereIn('status', ['confirmed', 'ready', 'done'])->whereColumn('paid', '<', 'total')->get()->sum(fn ($o) => $o->balance()) : 0,
-            'received' => $sells ? Payment::where('created_at', '>=', today())->selectRaw('method, sum(amount) as total')->groupBy('method')->pluck('total', 'method') : collect(),
+            'received' => $sells ? Payment::where('created_at', '>=', today())->get()->toBase()->concat(HubPayment::whereNull('cancelled_at')->where('created_at', '>=', today())->get())->groupBy('method')->map->sum('amount') : collect(),
+            'hubHere' => $sells || $makes || $stores ? HubVisit::with('designer')->whereDate('day', today())->whereNull('out_at')->get() : collect(),
+            'hubCare' => $sells ? Designer::withOwes()->with('stays')->where('active', true)->orderBy('name')->get()->filter(fn ($d) => $d->owes() > 0 || $d->lastStay()?->ends_on->between(today(), today()->addDays(7)))->take(8) : collect(),
             'waiting' => $sells ? Order::with('items')->whereIn('status', ['new', 'confirmed', 'ready'])->oldest()->take(8)->get() : collect(),
             'newCount' => $sells ? Order::where('status', 'new')->count() : 0,
             'batches' => $makes ? Batch::with('variant.product')->whereIn('status', ['planned', 'active'])->orderByRaw('due_on is null')->orderBy('due_on')->take(8)->get() : collect(),

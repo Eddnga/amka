@@ -1,0 +1,2 @@
+<label class="f">Name<small>Daily desk, Monthly with a machine</small><input name="name" required maxlength="80"></label>
+<div class="g2"><label class="f">Charged every<select name="period">@foreach (\App\Models\HubPlan::PERIODS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label><label class="f">Price in KSh<input type="number" step="any" min="0" name="price" required></label></div>

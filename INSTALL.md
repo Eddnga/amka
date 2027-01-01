@@ -52,7 +52,8 @@ Keep these codes out of chats.
 2. **People**: add a cashier, a storekeeper and someone for production, each with their own sign-in.
 3. **Materials**: add suppliers and materials, and receive what is in the store today.
 4. **Products**: add each product with a photo, price and recipe. For pieces already made, use Stock → Correct → "Already had these".
-5. Before opening, cancel the test order.
+5. **Designer hub, Prices**: add what you charge designers for a day, a month and a year.
+6. Before opening, cancel the test order.
 
 ## 6. Link it from therebirthofaqueen.com
 

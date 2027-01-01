@@ -10,7 +10,7 @@ class User extends Authenticatable
     public const ROLES = [
         'admin' => 'Admin (everything)',
         'production' => 'Production (materials, batches, products)',
-        'cashier' => 'Cashier (POS and orders)',
+        'cashier' => 'Cashier (POS, orders and designer hub)',
         'store' => 'Storekeeper (inventory and raw materials)',
         'editor' => 'Editor (shop words and pictures only)',
     ];

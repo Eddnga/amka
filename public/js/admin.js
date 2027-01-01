@@ -102,3 +102,11 @@ if (sender) {
   again.onclick = run;
   run();
 }
+
+// Giving out material: suggest the price and show what goes on the bill
+document.querySelectorAll('[data-sums]').forEach(f => f.addEventListener('input', e => {
+  const el = f.elements;
+  if (!el.qty) return;
+  if (e.target === el.material_id) el.price.value = el.material_id.selectedOptions[0].dataset.price || '';
+  f.querySelector('[data-total]').textContent = 'KSh ' + Math.round((+el.qty.value || 0) * (+el.price.value || 0)).toLocaleString('en-KE');
+}));

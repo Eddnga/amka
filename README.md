@@ -7,6 +7,7 @@ Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirth
 - **Orders**: new → confirmed → ready → completed, payments, delivery cost, cancel and restock
 - **Production**: materials and suppliers → recipe → batch → stages → quality → finished stock, with real cost per piece
 - **Trace**: type an order, batch or invoice number to follow a piece from raw material to customer
+- **Designer hub** (`app/Support/Hub.php`): fashion designers who work at Amka, charged by the day, month or year. Amka's material they take leaves the normal stock and goes on their bill; material they bring is counted apart. Payments, balances and statements
 - **Inventory**: tools, equipment and supplies. The team asks for items, the store desk logs who takes and returns them with a signature and a printable slip, and late returns show on the first screen. Raw materials and finished products keep their own stock under Production
 - **Deliveries**: several items or materials received together, with the delivery note, invoice and receipt as photos or PDFs. The papers are private (`storage/app/private/papers`), and deliveries without papers are easy to find
 - **Newsletter**: people subscribe in the shop footer; editors write (Summernote), admins send. `app/Support/Newsletters.php` sends in small groups while the page is open, within an hourly limit, and never twice to the same person. Every email has an unsubscribe link

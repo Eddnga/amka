@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{BlogController as SiteBlogController, CheckoutController, NewsletterController as SiteNewsletterController, ShopController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InsightController, InventoryController, MaterialController, NewsletterController, OrderController, PosController, ProductController, ReportController, SettingsController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, HubController, InsightController, InventoryController, MaterialController, NewsletterController, OrderController, PosController, ProductController, ReportController, SettingsController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -99,6 +99,31 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
             Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
             Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        });
+
+        // The designer hub. Money is for cashiers, prices and cancelling for admins.
+        Route::controller(HubController::class)->prefix('hub')->name('hub')->middleware('role:cashier,production,store')->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store')->name('.store');
+            Route::get('{designer}', 'show')->name('.designer')->whereNumber('designer');
+            Route::put('{designer}', 'update')->name('.update')->whereNumber('designer');
+            Route::get('{designer}/statement', 'statement')->name('.statement');
+            Route::post('{designer}/in', 'checkIn')->name('.in');
+            Route::post('visits/{visit}/out', 'checkOut')->name('.out');
+            Route::post('{designer}/give', 'give')->name('.give');
+            Route::post('charges/{charge}/back', 'back')->name('.back');
+            Route::post('{designer}/bring', 'bring')->name('.bring');
+            Route::post('goods/{good}', 'good')->name('.good');
+            Route::middleware('role:cashier')->group(function () {
+                Route::post('{designer}/book', 'book')->name('.book');
+                Route::post('{designer}/pay', 'pay')->name('.pay');
+                Route::post('{designer}/charge', 'charge')->name('.charge');
+            });
+            Route::middleware('role:admin')->group(function () {
+                Route::post('plans/save/{plan?}', 'savePlan')->name('.plan');
+                Route::post('charges/{charge}/cancel', 'cancelCharge')->name('.uncharge');
+                Route::post('payments/{payment}/cancel', 'cancelPayment')->name('.unpay');
+            });
         });
 
         Route::middleware('role:production,store')->group(function () {

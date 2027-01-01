@@ -24,6 +24,11 @@
     <table><tbody>@foreach ($waiting as $o)<tr><td><a href="{{ route('admin.orders.show', $o) }}"><b>{{ $o->number }}</b></a><br><span class="soft">{{ $o->customer }}, {{ $o->created_at->diffForHumans() }}</span></td><td class="r">{{ money($o->total) }}<br><span class="tag {{ $o->status }}">{{ $o::STATUS[$o->status] }}</span></td></tr>@endforeach</tbody></table>@endif
 </section>
 @endif
+@if ($hubHere->isNotEmpty() || $hubCare->isNotEmpty())
+<section class="card flush"><div class="bar"><h2>Designer hub</h2><a href="{{ route('admin.hub') }}">Open the hub</a></div><table><tbody>
+    @if ($hubHere->isNotEmpty())<tr><td colspan="2"><b>{{ $hubHere->count() }} here now</b><br><span class="soft">{{ $hubHere->map(fn ($v) => $v->designer->name)->implode(', ') }}</span></td></tr>@endif
+    @foreach ($hubCare as $d)<tr><td><a href="{{ route('admin.hub.designer', $d) }}"><b>{{ $d->name }}</b></a>@if ($d->lastStay()?->ends_on->between(today(), today()->addDays(7)))<br><span class="amber">{{ $d->lastStay()->name }} ends {{ $d->lastStay()->ends_on->format('j M') }}</span>@endif</td><td class="r">@if ($d->owes() > 0)<span class="tag bad">Owes {{ money($d->owes()) }}</span>@endif</td></tr>@endforeach</tbody></table></section>
+@endif
 @if ($makes)
 <section class="card flush"><div class="bar"><h2>In production</h2><a href="{{ route('admin.batches') }}">Production board</a></div>
     @if ($batches->isEmpty())<p class="soft" style="padding:0 20px 20px">Nothing is being made right now.</p>@else
