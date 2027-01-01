@@ -36,6 +36,15 @@ class Content
             'custom_text' => ['Text', 'textarea', 'We make branded bags, uniforms and gifts for companies, schools and events. Tell us what you have in mind.'],
             'custom_message' => ['WhatsApp message that opens', 'text', 'Hello Amka Creations, I would like a custom order.'],
         ],
+        'Hub page for young designers' => [
+            'hubpage_title' => ['Heading (empty it to hide the page)', 'text', 'Young designer? Your table is ready.'],
+            'hubpage_text' => ['Text under the heading', 'textarea', 'You do not need your own workshop to start. Come to the Amka hub, do your own work, and pay for a day, a month or a year.'],
+            'hubpage_image' => ['Photo', 'image', 'images/sewing.jpg'],
+            'hubpage_points' => ['How it works (one per line: Title | text)', 'list', "Pay for the time you need | Come for one day to finish an order, or book a month or a year and make it your base.\nUse our material | Take what you need from our store and we add it to your bill.\nOr bring your own | Come with your own fabric, leather or thread. We write down what you bring, and it stays yours."],
+            'hubpage_care_title' => ['Why we do it, heading', 'text', 'Talent is everywhere. A place to work is not.'],
+            'hubpage_care_text' => ['Why we do it, text', 'textarea', "Many young people can design and sew but have nowhere to do it. Survivors and young people already train at Amka. The hub opens the same door to young designers who want to work for themselves."],
+            'hubpage_message' => ['WhatsApp message that opens', 'text', 'Hello Amka Creations, I am a designer and I would like to work at your hub.'],
+        ],
         'Questions' => [
             'faq_title' => ['Heading', 'text', 'Quick answers'],
             'faqs' => ['Questions and answers (one per line: Question | Answer)', 'list', "How do I order? | Add what you like to your basket and send it on WhatsApp or by email. We reply to confirm it with you.\nHow do I pay? | We send the payment details after we confirm your order. Please do not pay before that.\nHow much is delivery? | It depends on where you are. We tell you the cost before you pay, or you can pick up your order.\nCan I get another size or colour? | Often, yes. Message us on WhatsApp with what you have in mind."],

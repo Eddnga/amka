@@ -35,7 +35,7 @@
     <nav class="wrap cats" aria-label="Shop by category">
         <a href="{{ route('shop') }}" @if (request()->routeIs('shop') && ! request('category')) aria-current="page" @endif>All products</a>
         @foreach ($navCategories as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}" @if (request('category') === $n->slug) aria-current="page" @endif>{{ $n->name }}</a>@endforeach
-        <a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#story">Our story</a>@if ($hasBlog)<a href="{{ route('blog') }}" @if (request()->routeIs('blog*')) aria-current="page" @endif>Blog</a>@endif
+        @if ($c->hubpage_title)<a href="{{ route('hub') }}" @if (request()->routeIs('hub')) aria-current="page" @endif>For designers</a>@endif <a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#story">Our story</a>@if ($hasBlog)<a href="{{ route('blog') }}" @if (request()->routeIs('blog*')) aria-current="page" @endif>Blog</a>@endif
         @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif
     </nav>
 </header>
@@ -52,7 +52,7 @@
 <div class="wrap"><div class="in">
     <div><img src="{{ $c->image('logo_footer') }}" alt="{{ $c->shop_name }}" width="132" height="132" loading="lazy"></div>
     <div><h2>Shop</h2><a href="{{ route('shop') }}">All products</a>@foreach ($navCategories->take(5) as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}">{{ $n->name }}</a>@endforeach</div>
-    <div><h2>About</h2><a href="{{ route('home') }}#story">Our story</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#answers">Quick answers</a>@if ($hasBlog)<a href="{{ route('blog') }}">Blog</a>@endif @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif</div>
+    <div><h2>About</h2>@if ($c->hubpage_title)<a href="{{ route('hub') }}">For designers</a>@endif <a href="{{ route('home') }}#story">Our story</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#answers">Quick answers</a>@if ($hasBlog)<a href="{{ route('blog') }}">Blog</a>@endif @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif</div>
     <div><h2>Talk to us</h2>@if ($c->whatsappUrl())<a href="{{ $c->whatsappUrl() }}">WhatsApp</a>@endif @if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif @foreach ($c->socials() as $name => $url)<a href="{{ $url }}" rel="noopener">{{ $name }}</a>@endforeach @if ($c->place())<p>@if ($c->map_link)<a href="{{ $c->map_link }}" rel="noopener">{{ $c->place() }}</a>@else{{ $c->place() }}@endif</p>@endif @foreach ($c->hours() as $h)<p>{{ $h }}</p>@endforeach @if ($c->google_review_url)<a href="{{ $c->google_review_url }}" rel="noopener">Review us on Google</a>@endif</div>
 </div><small>© {{ date('Y') }} {{ $c->shop_name }}, a social enterprise of Rebirth of a Queen.</small></div></footer>
 <nav class="tabbar" aria-label="Quick menu">

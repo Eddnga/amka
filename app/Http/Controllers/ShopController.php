@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Category, Post, Product};
+use App\Models\{Category, HubPlan, Post, Product};
+use App\Support\Content;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
@@ -19,8 +20,17 @@ class ShopController extends Controller
             'newest' => Product::live()->count() > 8 ? $newest : collect(),
             'heroes' => (clone $live)->orderByDesc('featured')->orderBy('sort')->get()->filter(fn ($p) => $p->photo())->take(3)->values(),
             'categories' => $this->categories(),
+            'plans' => $this->plans(),
             'stories' => Post::live()->latest('goes_live_at')->take(3)->get(),
         ]);
+    }
+
+    /** The page that invites young designers to work at the hub */
+    public function hub()
+    {
+        abort_if(Content::get('hubpage_title') === '', 404);
+
+        return view('site.hub', ['plans' => $this->plans()]);
     }
 
     /** Hearts are kept on the visitor's own phone; this page just shows the ones it asks for */
@@ -69,6 +79,12 @@ class ShopController extends Controller
     public function robots()
     {
         return response("User-agent: *\nDisallow: /admin\nDisallow: /basket\nDisallow: /order\n\nSitemap: " . route('sitemap') . "\n")->header('Content-Type', 'text/plain');
+    }
+
+    /** Hub prices, always the ones set in the dashboard: days first, then months, then years */
+    private function plans()
+    {
+        return HubPlan::where('active', true)->orderBy('price')->get()->sortBy(fn ($p) => array_search($p->period, array_keys(HubPlan::PERIODS)))->values();
     }
 
     private function categories()

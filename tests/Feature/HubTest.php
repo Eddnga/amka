@@ -153,4 +153,18 @@ class HubTest extends TestCase
         $this->get(route('admin.hub'))->assertForbidden();
         $this->get(route('admin.hub.statement', $this->d))->assertForbidden();
     }
+
+    public function test_the_page_for_young_designers_shows_the_real_prices_and_can_be_hidden(): void
+    {
+        auth()->logout();
+        HubPlan::create(['name' => 'Old price', 'period' => 'day', 'price' => 123, 'active' => false]);
+        $this->get(route('hub'))->assertOk()->assertSeeInOrder(['KSh 500', 'KSh 8,000', 'KSh 80,000'])->assertDontSee('Old price')->assertSee('wa.me');
+        $this->get('/')->assertSee(route('hub'));
+        $this->get('sitemap.xml')->assertSee(route('hub'));
+        HubPlan::query()->delete();
+        $this->get(route('hub'))->assertOk()->assertSee('Message us for the prices');
+        \App\Support\Content::set(['hubpage_title' => '']);
+        $this->get(route('hub'))->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSee(route('hub'));
+    }
 }

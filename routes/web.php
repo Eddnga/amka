@@ -9,6 +9,7 @@ Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('shop', [ShopController::class, 'index'])->name('shop');
 Route::get('saved', [ShopController::class, 'saved'])->name('saved');
 Route::get('product/{product}', [ShopController::class, 'show'])->name('product');
+Route::get('designers', [ShopController::class, 'hub'])->name('hub');
 Route::get('blog', [SiteBlogController::class, 'index'])->name('blog');
 Route::get('blog/{post:slug}', [SiteBlogController::class, 'show'])->name('blog.post');
 Route::get('sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');

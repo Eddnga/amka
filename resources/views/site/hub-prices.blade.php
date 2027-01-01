@@ -1,0 +1,1 @@
+@if ($plans->isNotEmpty())<ul class="rates">@foreach ($plans as $p)<li><span>{{ $p->name }}</span><b>{{ money($p->price) }}</b><small>a {{ $p->period }}</small></li>@endforeach</ul>@else<p class="rates-ask">By the day, the month or the year. Message us for the prices.</p>@endif
