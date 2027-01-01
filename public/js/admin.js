@@ -83,3 +83,22 @@ async function sendForm(f) {
 
 // On a phone the tabs slide sideways: show the one that is open
 document.querySelectorAll('.tabs [aria-current]').forEach(a => { const t = a.parentElement; t.scrollLeft = a.offsetLeft - t.offsetLeft - 16; });
+
+// Sending a newsletter: a few people at a time for as long as this page is open
+const sender = document.querySelector('[data-sending]');
+if (sender) {
+  const say = sender.querySelector('[data-say]'), bar = sender.querySelector('i'), again = sender.querySelector('button');
+  const run = async () => {
+    again.hidden = true;
+    try {
+      const d = await send(sender.dataset.sending, {});
+      bar.style.width = (d.total ? (d.sent + d.failed) / d.total * 100 : 100) + '%';
+      say.textContent = `${d.sent} of ${d.total} sent` + (d.failed ? `, ${d.failed} could not be reached` : '');
+      if (d.done) return location.reload();
+      if (d.pause) throw new Error(d.pause);
+      setTimeout(run, 1500);
+    } catch (e) { say.textContent = e.message; again.hidden = false; }
+  };
+  again.onclick = run;
+  run();
+}

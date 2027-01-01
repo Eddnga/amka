@@ -40,6 +40,10 @@ class Content
             'faq_title' => ['Heading', 'text', 'Quick answers'],
             'faqs' => ['Questions and answers (one per line: Question | Answer)', 'list', "How do I order? | Add what you like to your basket and send it on WhatsApp or by email. We reply to confirm it with you.\nHow do I pay? | We send the payment details after we confirm your order. Please do not pay before that.\nHow much is delivery? | It depends on where you are. We tell you the cost before you pay, or you can pick up your order.\nCan I get another size or colour? | Often, yes. Message us on WhatsApp with what you have in mind."],
         ],
+        'Newsletter sign-up' => [
+            'newsletter_title' => ['Heading', 'text', 'New pieces and stories, in your inbox'],
+            'newsletter_text' => ['Text', 'text', 'A short email now and then. Leave any time.'],
+        ],
         'Big scrolling text' => [
             'scroll_1' => ['First words (empty both to hide it)', 'text', 'AMKA CREATIONS'],
             'scroll_2' => ['Outlined words', 'text', 'HANDMADE IN KENYA'],
@@ -88,6 +92,10 @@ class Content
             'google_verification' => ['Google Search Console code (paste the whole HTML tag or just the code)', 'text', ''],
             'bing_verification' => ['Bing Webmaster code (paste the whole tag or just the code)', 'text', ''],
             'ga_id' => ['Google Analytics ID, like G-AB12CD34EF. It uses cookies; Visitor insights works without it', 'text', ''],
+        ],
+        'Newsletter' => [
+            'newsletter_per_hour' => ['Most newsletter emails to send in one hour. Your hosting has a limit; ask them, and stay well under it', 'text', '100'],
+            'newsletter_foot' => ['Line at the bottom of every newsletter, saying who it is from', 'text', 'Amka Creations, a social enterprise of Rebirth of a Queen, Kenya'],
         ],
         'Production and receipts' => [
             'production_stages' => ['Production stages, in order (one per line)', 'list', "Cutting\nMaking\nFinishing\nQuality check"],

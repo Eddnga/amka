@@ -15,12 +15,16 @@
         'Sell' => [['admin.pos', 'POS', 'grid', ['cashier']], ['admin.orders', 'Orders', 'inbox', ['cashier']]],
         'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'layers', ['production', 'store']], ['admin.trace', 'Trace', 'search', ['production']]],
         'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.deliveries', 'Deliveries', 'truck', ['store', 'production']], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production'], 1]],
-        'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.blog', 'Blog', 'edit', ['editor']]],
+        'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.blog', 'Blog', 'edit', ['editor']], ['admin.newsletters', 'Newsletter', 'mail', ['editor']]],
         'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.insights', 'Visitor insights', 'globe', ['admin']], ['admin.users', 'People', 'users', ['admin']], ['admin.settings', 'Site settings', 'settings', ['admin']]],
     ];
     $nav = array_filter(array_map(fn ($g) => array_filter($g, fn ($i) => ! $i[3] || $u->can_do(...$i[3])), $nav));
     $asks = $u->can_do('store', 'production') ? \App\Models\InventoryRequest::where('status', 'waiting')->count() : 0;
-    $on = fn ($r) => $r === 'admin.inventory' ? request()->routeIs('admin.inventory*') : request()->routeIs($r, str_replace('.index', '', $r) . '.*');
+    $on = fn ($r) => match ($r) {
+        'admin.newsletters' => request()->routeIs('admin.newsletters*', 'admin.subscribers*'),
+        'admin.inventory' => request()->routeIs('admin.inventory*'),
+        default => request()->routeIs($r, str_replace('.index', '', $r) . '.*'),
+    };
     $ico = fn ($n, $z = 20) => \App\Support\Icons::admin($n, $z);
 @endphp
 <div class="app">

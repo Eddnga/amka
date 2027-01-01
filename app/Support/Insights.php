@@ -28,6 +28,9 @@ class Insights
         }
         try {
             // The address of a customer's order is private, so only "an order was sent" is kept
+            if (str_starts_with($path, '/newsletter/')) {
+                return;      // a private link from someone's email
+            }
             $order = str_starts_with($path, '/order/');
             $title = preg_match('#<title>(.*?)</title>#s', (string) $response->getContent(), $m) ? html_entity_decode(trim($m[1]), ENT_QUOTES | ENT_HTML5) : null;
             $ip = (string) $request->ip();

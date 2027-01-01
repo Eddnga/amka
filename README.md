@@ -9,6 +9,7 @@ Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirth
 - **Trace**: type an order, batch or invoice number to follow a piece from raw material to customer
 - **Inventory**: tools, equipment and supplies. The team asks for items, the store desk logs who takes and returns them with a signature and a printable slip, and late returns show on the first screen. Raw materials and finished products keep their own stock under Production
 - **Deliveries**: several items or materials received together, with the delivery note, invoice and receipt as photos or PDFs. The papers are private (`storage/app/private/papers`), and deliveries without papers are easy to find
+- **Newsletter**: people subscribe in the shop footer; editors write (Summernote), admins send. `app/Support/Newsletters.php` sends in small groups while the page is open, within an hourly limit, and never twice to the same person. Every email has an unsubscribe link
 - **Visitor insights** (`app/Support/Insights.php`): visitors, where they come from, products looked at, and how many order. No cookies; internet addresses are deleted once the town is known
 - **Site settings**: shop details, orders, social links, logos, Google and receipts, for admins
 - **Reports, Shop content, People** (admin, production, cashier, storekeeper, editor)

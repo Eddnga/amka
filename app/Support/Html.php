@@ -50,6 +50,21 @@ class Html
             preg_replace(['#<a href="(https?://[^"]*)">#', '#<iframe src="([^"]*)"></iframe>#'], ['<a href="$1" rel="noopener nofollow">', '<div class="video"><iframe src="$1" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'], $html));
     }
 
+    /** For email programs, which ignore style sheets and can't play videos */
+    public static function mail(string $html): string
+    {
+        $look = ['p' => 'margin:0 0 16px', 'h2' => 'margin:28px 0 12px;font-size:23px;line-height:1.3', 'h3' => 'margin:24px 0 10px;font-size:19px;line-height:1.3', 'h4' => 'margin:20px 0 8px;font-size:17px', 'ul' => 'margin:0 0 16px;padding-left:22px', 'ol' => 'margin:0 0 16px;padding-left:22px',
+            'li' => 'margin:0 0 6px', 'blockquote' => 'margin:0 0 16px;padding:16px 18px;background:#f2eaf6;font-weight:bold', 'a' => 'color:#8042a3', 'img' => 'max-width:100%;height:auto;border:0', 'table' => 'border-collapse:collapse;margin:0 0 16px', 'td' => 'border:1px solid #e3dbe8;padding:8px 10px', 'th' => 'border:1px solid #e3dbe8;padding:8px 10px;text-align:left', 'hr' => 'border:0;border-top:3px solid #51bdaf;margin:24px 0'];
+        $html = preg_replace_callback('#<iframe src="https://(?:www\.youtube-nocookie\.com/embed/([\w-]+)|player\.vimeo\.com/video/(\d+))[^"]*"></iframe>#',
+            fn ($m) => '<p><a href="' . (($m[1] ?? '') !== '' ? "https://youtu.be/{$m[1]}" : "https://vimeo.com/{$m[2]}") . '">Watch the video</a></p>', self::edit($html));
+
+        return preg_replace_callback('#<(' . implode('|', array_keys($look)) . ')((?:\s[^>]*)?)>#', function ($m) use ($look) {
+            $align = preg_match('/class="(center|right)"/', $m[2], $a) ? ';text-align:' . $a[1] : '';
+
+            return "<{$m[1]}" . preg_replace('/\sclass="[^"]*"/', '', $m[2]) . ' style="' . $look[$m[1]] . $align . '">';
+        }, $html);
+    }
+
     public static function text(string $html): string
     {
         return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Category, InventoryItem, InventoryRequest, Material, Product, Supplier, User, Variant};
+use App\Models\{Category, InventoryItem, InventoryRequest, Material, Newsletter, Product, Subscriber, Supplier, User, Variant};
 use App\Support\{Deliveries, Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
@@ -139,6 +139,10 @@ class DemoSeeder extends Seeder
         foreach (array_chunk($seen, 100) as $rows) {
             DB::table('page_views')->insert($rows);
         }
+        foreach (['amina', 'brian', 'chebet', 'david'] as $n) {
+            Subscriber::join("{$n}@example.com", 'Shop');
+        }
+        Newsletter::create(['subject' => 'New bags this month', 'intro' => 'Three new pieces, and how they are made', 'body' => '<p>Hello,</p><p>Three new bags are in the shop this month. This is a sample newsletter.</p>', 'photo' => 'images/bags.jpg', 'user_id' => User::where('role', 'editor')->value('id')]);
         $this->call(BlogSeeder::class);
         Auth::logout();
     }

@@ -48,6 +48,7 @@ Keep these codes out of chats.
 ## 5. First things to do in the dashboard
 
 1. **Site settings**: check the WhatsApp number and the order email under Orders and contact, press **Send a test email**, then send yourself a test order.
+   Under **Site settings → Newsletter**, set how many emails an hour your hosting allows.
 2. **People**: add a cashier, a storekeeper and someone for production, each with their own sign-in.
 3. **Materials**: add suppliers and materials, and receive what is in the store today.
 4. **Products**: add each product with a photo, price and recipe. For pieces already made, use Stock → Correct → "Already had these".

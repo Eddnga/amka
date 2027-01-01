@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\{BlogController as SiteBlogController, CheckoutController, ShopController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InsightController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SettingsController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\{BlogController as SiteBlogController, CheckoutController, NewsletterController as SiteNewsletterController, ShopController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InsightController, InventoryController, MaterialController, NewsletterController, OrderController, PosController, ProductController, ReportController, SettingsController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -19,6 +19,10 @@ Route::post('basket', [CheckoutController::class, 'add'])->name('basket.add');
 Route::post('basket/update', [CheckoutController::class, 'update'])->name('basket.update');
 Route::post('order', [CheckoutController::class, 'place'])->middleware('throttle:orders')->name('order.place');
 Route::get('order/{order:token}', [CheckoutController::class, 'thanks'])->name('order.thanks');
+
+Route::post('subscribe', [SiteNewsletterController::class, 'join'])->middleware('throttle:newsletter')->name('subscribe');
+Route::get('newsletter/{subscriber:token}', [SiteNewsletterController::class, 'leave'])->name('newsletter.leave');
+Route::post('newsletter/{subscriber:token}', [SiteNewsletterController::class, 'left']);
 
 /* The dashboard */
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -74,6 +78,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::put('{post:id}', 'update')->name('.update');
                 Route::delete('{post:id}', 'destroy')->name('.destroy');
             });
+            Route::controller(NewsletterController::class)->prefix('newsletters')->name('newsletters')->group(function () {
+                Route::get('/', 'index');
+                Route::get('new', 'create')->name('.create');
+                Route::post('/', 'store')->name('.store');
+                Route::get('{letter}', 'show')->name('.show')->whereNumber('letter');
+                Route::get('{letter}/edit', 'edit')->name('.edit');
+                Route::put('{letter}', 'update')->name('.update');
+                Route::delete('{letter}', 'destroy')->name('.destroy');
+                Route::post('{letter}/test', 'test')->name('.test')->middleware('throttle:10,1');
+                Route::middleware('role:admin')->group(function () {
+                    Route::post('{letter}/start', 'start')->name('.start');
+                    Route::post('{letter}/next', 'next')->name('.next');
+                });
+            });
             Route::put('products/{product}/words', [ProductController::class, 'words'])->name('products.words');
         });
         Route::middleware('role:editor,production')->group(function () {
@@ -121,6 +139,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('role:admin')->group(function () {
             Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+            Route::controller(NewsletterController::class)->prefix('subscribers')->name('subscribers')->group(function () {
+                Route::get('/', 'people');
+                Route::post('/', 'add')->name('.add');
+                Route::get('download', 'csv')->name('.csv');
+                Route::delete('{subscriber}', 'remove')->name('.remove');
+            });
             Route::get('insights', [InsightController::class, 'index'])->name('insights');
             Route::post('insights/locate', [InsightController::class, 'locate'])->name('insights.locate');
             Route::get('settings', [SettingsController::class, 'edit'])->name('settings');

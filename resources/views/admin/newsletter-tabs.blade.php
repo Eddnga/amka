@@ -1,0 +1,1 @@
+@if (auth()->user()->can_do())<nav class="tabs" aria-label="Newsletter"><a href="{{ route('admin.newsletters') }}" @if ($at === 'letters') aria-current="page" @endif>Newsletters</a><a href="{{ route('admin.subscribers') }}" @if ($at === 'people') aria-current="page" @endif>Subscribers</a></nav>@endif

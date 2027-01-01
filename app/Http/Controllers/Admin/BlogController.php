@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Post;
+use App\Models\{Newsletter, Post};
 use App\Support\{Html, Media, Once, Pop};
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -85,11 +85,12 @@ class BlogController extends Controller
 
     private function pictures(Post $post): array { return array_values(array_filter([$post->photo, ...Html::photos($post->body)])); }
 
-    /** Delete pictures no other post uses */
+    /** Delete pictures no other post or newsletter uses (sent emails still load them from here) */
     private function tidy(array $paths): void
     {
         foreach ($paths as $p) {
-            if (! Post::where('photo', $p)->orWhere('body', 'like', '%' . $p . '%')->exists()) {
+            if (! Post::where('photo', $p)->orWhere('body', 'like', '%' . $p . '%')->exists()
+                && ! Newsletter::where('photo', $p)->orWhere('body', 'like', '%' . $p . '%')->exists()) {
                 Media::delete($p);
             }
         }

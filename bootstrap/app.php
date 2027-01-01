@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.home'));
         $middleware->alias(['role' => \App\Http\Middleware\Role::class]);
+        // The Unsubscribe button inside Gmail has no form of ours; the secret link is the proof
+        $middleware->validateCsrfTokens(except: ['newsletter/*']);
         $middleware->append([\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\CountVisit::class]);
         // The domain runs through Cloudflare (https://www.cloudflare.com/ips). Only its servers are believed when they say
         // who the visitor is; otherwise every customer would look like one person and share one order limit.

@@ -43,6 +43,8 @@
 <main id="main">@yield('content')</main>
 <div class="band" aria-hidden="true"></div>
 <footer>
+@if ($c->newsletter_title)<section class="join" id="newsletter"><div class="wrap"><div><h2>{{ $c->newsletter_title }}</h2><p>{{ $c->newsletter_text }}</p></div>
+@if (session('joined'))<p class="yes" role="status">{{ session('joined') }}</p>@else<form method="post" action="{{ route('subscribe') }}">@csrf<div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div><label class="sr" for="join-email">Your email</label><input id="join-email" type="email" name="email" required maxlength="160" autocomplete="email" placeholder="Your email" value="{{ $errors->newsletter->any() ? old('email') : '' }}" @if ($errors->newsletter->any()) aria-invalid="true" aria-describedby="join-oops" @endif><button class="btn sun">Subscribe</button>@if ($errors->newsletter->any())<p id="join-oops" role="alert">{{ $errors->newsletter->first() }}</p>@endif</form>@endif</div></section>@endif
 @if ($c->scroll_1 || $c->scroll_2)
 @php $star = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z"/></svg>'; @endphp
 <div class="roll" aria-hidden="true"><div>@for ($i = 0; $i < 4; $i++)<span>@if ($c->scroll_1)<b>{{ $c->scroll_1 }}</b>{!! $star !!}@endif @if ($c->scroll_2)<em>{{ $c->scroll_2 }}</em>{!! $star !!}@endif</span>@endfor</div></div>

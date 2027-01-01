@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         Mail::extend('bridge', fn (array $c) => new \App\Mail\Transport\BridgeTransport((string) ($c['url'] ?? ''), (string) ($c['key'] ?? ''), (int) ($c['timeout'] ?? 15)));
 
         RateLimiter::for('orders', fn (Request $r) => [Limit::perMinute(5)->by('m'.$r->ip()), Limit::perDay(40)->by('d'.$r->ip())]);
+        RateLimiter::for('newsletter', fn (Request $r) => [Limit::perMinute(5)->by('n'.$r->ip()), Limit::perDay(30)->by('nd'.$r->ip())]);
         RateLimiter::for('admin-login', fn (Request $r) => Limit::perMinute(6)->by($r->ip().'|'.strtolower((string) $r->input('email'))));
 
         View::share('c', new class {
