@@ -1,0 +1,1 @@
+@if ($p->hasPages())<nav class="acts" aria-label="Pages">@if (! $p->onFirstPage())<a class="btn alt" href="{{ $p->previousPageUrl() }}">Newer</a>@endif<span class="soft">Page {{ $p->currentPage() }} of {{ $p->lastPage() }}</span>@if ($p->hasMorePages())<a class="btn alt" href="{{ $p->nextPageUrl() }}">Older</a>@endif</nav>@endif

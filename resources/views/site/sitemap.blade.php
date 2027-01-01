@@ -1,0 +1,9 @@
+{!! '<?xml version="1.0" encoding="UTF-8"?>' !!}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ route('home') }}</loc></url>
+<url><loc>{{ route('shop') }}</loc></url>
+@foreach ($categories as $cat)<url><loc>{{ route('shop', ['category' => $cat->slug]) }}</loc></url>
+@endforeach
+@foreach ($products as $p)<url><loc>{{ route('product', $p) }}</loc><lastmod>{{ $p->updated_at->toAtomString() }}</lastmod></url>
+@endforeach
+</urlset>

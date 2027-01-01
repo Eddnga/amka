@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * Every line, picture and setting of the shop that can be changed in the dashboard (Shop content),
+ * with what is used until someone changes it. type: text, textarea, image, url, email, list (one per line)
+ */
+class Content
+{
+    public const FIELDS = [
+        'Orders and contact' => [
+            'whatsapp' => ['WhatsApp number for orders (country code first, e.g. 254712345678)', 'text', '254720339204'],
+            'order_email' => ['Email that receives every order', 'email', 'info@therebirthofaqueen.com'],
+            'phone' => ['Phone number shown in the shop', 'text', '+254 720 339 204'],
+            'contact_email' => ['Email shown in the shop', 'email', 'info@therebirthofaqueen.com'],
+            'pickup_text' => ['Pick-up and delivery note at checkout', 'textarea', 'We confirm the delivery cost and time with you before anything is charged.'],
+            'pay_text' => ['How to pay (shown after ordering)', 'textarea', 'We will confirm your order and send you the payment details. Please do not pay before we confirm.'],
+            'thanks_text' => ['Message after ordering', 'textarea', 'We have your order and will reply to confirm it.'],
+        ],
+        'Home page' => [
+            'hero_title' => ['Headline', 'text', 'Made by hand. Made to last.'],
+            'hero_text' => ['Text under the headline', 'textarea', 'Bags, leather goods, clothing and more, made by women rebuilding their lives. Every order pays for training and dignified work.'],
+            'hero_button' => ['Button', 'text', 'Shop the collection'],
+            'hero_image' => ['Main photo', 'image', 'images/bags.jpg'],
+            'featured_title' => ['Featured products heading', 'text', 'Fresh from the workshop'],
+        ],
+        'Our story' => [
+            'story_title' => ['Heading', 'text', 'A skill is a door. A livelihood is a future.'],
+            'story_text' => ['Text', 'textarea', "Amka Creations is a social enterprise of Rebirth of a Queen. Survivors and young people train here, earn here and go on to lead.\n\nWhen you buy a bag or a belt, you are paying for someone's next step."],
+            'story_image' => ['Photo', 'image', 'images/sewing.jpg'],
+        ],
+        'Custom and bulk orders' => [
+            'custom_title' => ['Heading', 'text', 'Need fifty? Need your logo on it?'],
+            'custom_text' => ['Text', 'textarea', 'We make branded bags, uniforms and gifts for companies, schools and events. Tell us what you have in mind.'],
+            'custom_message' => ['WhatsApp message that opens', 'text', 'Hello Amka Creations, I would like a custom order.'],
+        ],
+        'Shop details' => [
+            'shop_name' => ['Shop name', 'text', 'Amka Creations'],
+            'main_site' => ['Main website link', 'url', 'https://therebirthofaqueen.com'],
+            'social_instagram' => ['Instagram link', 'url', ''],
+            'social_facebook' => ['Facebook link', 'url', ''],
+            'social_tiktok' => ['TikTok link', 'url', ''],
+            'seo_title' => ['Title on Google', 'text', 'Amka Creations | Handmade bags, leather and clothing in Kenya'],
+            'seo_description' => ['Description on Google', 'textarea', 'Shop handmade bags, leather goods, clothing and gifts from Amka Creations, a social enterprise of Rebirth of a Queen in Kenya.'],
+            'share_image' => ['Picture when the shop is shared (1200×630)', 'image', 'images/share.jpg'],
+        ],
+        'Production and receipts' => [
+            'production_stages' => ['Production stages, in order (one per line)', 'list', "Cutting\nMaking\nFinishing\nQuality check"],
+            'receipt_footer' => ['Message at the bottom of receipts', 'text', 'Thank you. Your purchase supports training and work for survivors.'],
+        ],
+    ];
+
+    public static function definition(string $key): ?array
+    {
+        foreach (self::FIELDS as $fields) {
+            if (isset($fields[$key])) {
+                return $fields[$key];
+            }
+        }
+
+        return null;
+    }
+
+    public static function all(): array
+    {
+        try {
+            return Cache::rememberForever('shop.settings', fn () => Setting::pluck('value', 'key')->all());
+        } catch (\Throwable) {
+            return [];   // before the tables exist (setup page)
+        }
+    }
+
+    /** A saved empty value stays empty (so a text can be removed); only never-saved fields use the default */
+    public static function get(string $key): string
+    {
+        $all = self::all();
+
+        return (string) (array_key_exists($key, $all) ? $all[$key] : (self::definition($key)[2] ?? ''));
+    }
+
+    public static function lines(string $key): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', self::get($key)))));
+    }
+
+    public static function image(string $key): string { return Media::url(self::get($key)); }
+
+    public static function set(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+        Cache::forget('shop.settings');
+    }
+
+    public static function whatsappUrl(?string $text = null, ?string $number = null): ?string
+    {
+        $n = preg_replace('/\D+/', '', $number ?? self::get('whatsapp'));
+        if (str_starts_with($n, '0')) {
+            $n = '254' . substr($n, 1);      // 0712... typed the local way
+        }
+
+        return $n ? "https://wa.me/{$n}" . ($text ? '?text=' . rawurlencode($text) : '') : null;
+    }
+
+    public static function telUrl(): ?string
+    {
+        $n = preg_replace('/[^\d+]/', '', self::get('phone'));
+
+        return $n ? "tel:{$n}" : null;
+    }
+
+    public static function socials(): array
+    {
+        return array_filter(['Instagram' => self::get('social_instagram'), 'Facebook' => self::get('social_facebook'), 'TikTok' => self::get('social_tiktok')]);
+    }
+}

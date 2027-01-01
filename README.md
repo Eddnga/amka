@@ -1,0 +1,37 @@
+# Amka Creations: shop, POS, production
+
+Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirthofaqueen.com
+
+- **Shop**: products, sizes, basket, orders by WhatsApp or email
+- **POS** (`/admin/pos`): counter sales, cash / M-Pesa / card / bank, change, 80 mm receipts, barcode scanner
+- **Orders**: new → confirmed → ready → completed, payments, delivery cost, cancel and restock
+- **Production**: materials and suppliers → recipe → batch → stages → quality → finished stock, with real cost per piece
+- **Trace**: type an order, batch or invoice number to follow a piece from raw material to customer
+- **Reports, Shop content, People** (admin, production, cashier)
+
+Setting it up: see INSTALL.md.
+
+## On your PC
+
+Needs PHP 8.3 or newer and Composer.
+
+    git clone https://github.com/Eddnga/amka
+    cd amka
+    composer install
+    composer local-setup
+    php artisan serve
+
+Shop: http://127.0.0.1:8000, dashboard: http://127.0.0.1:8000/admin
+
+To start again with fresh sample data: `php artisan migrate:fresh`, then `php artisan db:seed --class=DemoSeeder`.
+
+Sample sign-ins: admin@demo.test, production@demo.test, cashier@demo.test, password `demo-password`.
+The sample data refuses to load when APP_ENV=production.
+
+Tests: `vendor/bin/phpunit`
+
+## Where things are
+
+- `app/Support/Stock.php`: the only place stock changes. Everything is a lot (a delivery or a finished batch), used oldest first.
+- `app/Support/Production.php`: what happens to a batch. `app/Support/Orders.php`: orders and POS sales.
+- `app/Support/Content.php`: every text and setting in Shop content. Add a line there and it appears in the dashboard.

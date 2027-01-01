@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\{Category, Product};
+use Illuminate\Http\Request;
+
+class ShopController extends Controller
+{
+    public function home()
+    {
+        $live = Product::live()->with('variants');
+        $featured = (clone $live)->where('featured', true)->orderBy('sort')->latest('id')->take(8)->get();
+
+        return view('site.home', [
+            'featured' => $featured->isNotEmpty() ? $featured : $live->orderBy('sort')->latest('id')->take(8)->get(),
+            'categories' => $this->categories(),
+        ]);
+    }
+
+    public function index(Request $request)
+    {
+        $request->validate(['q' => ['nullable', 'string', 'max:80'], 'category' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'in:new,low,high']]);
+        $category = $request->filled('category') ? Category::where('slug', $request->category)->firstOrFail() : null;
+        $q = trim((string) $request->q);
+        $products = Product::live()->with('variants')
+            ->when($category, fn ($w) => $w->where('category_id', $category->id))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%{$q}%")->orWhere('summary', 'like', "%{$q}%")));
+        match ($request->sort) {
+            'low' => $products->orderBy('price'),
+            'high' => $products->orderByDesc('price'),
+            'new' => $products->latest('id'),
+            default => $products->orderBy('sort')->latest('id'),
+        };
+
+        return view('site.shop', ['products' => $products->paginate(24)->withQueryString(), 'categories' => $this->categories(), 'category' => $category, 'q' => $q]);
+    }
+
+    public function show(Product $product)
+    {
+        abort_unless($product->published || auth()->check(), 404);
+        $product->load('variants', 'category');
+
+        return view('site.product', [
+            'product' => $product,
+            'more' => Product::live()->with('variants')->whereKeyNot($product->id)
+                ->orderByRaw('case when category_id = ? then 0 else 1 end', [$product->category_id ?? 0])->latest('id')->take(4)->get(),
+        ]);
+    }
+
+    public function sitemap()
+    {
+        return response()->view('site.sitemap', ['products' => Product::live()->get(), 'categories' => $this->categories()])->header('Content-Type', 'application/xml');
+    }
+
+    public function robots()
+    {
+        return response("User-agent: *\nDisallow: /admin\nDisallow: /basket\nDisallow: /order\n\nSitemap: " . route('sitemap') . "\n")->header('Content-Type', 'text/plain');
+    }
+
+    private function categories()
+    {
+        return Category::whereHas('products', fn ($q) => $q->where('published', true))
+            ->withCount(['products' => fn ($q) => $q->where('published', true)])->orderBy('sort')->orderBy('name')->get();
+    }
+}

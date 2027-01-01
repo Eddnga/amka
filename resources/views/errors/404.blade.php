@@ -1,0 +1,2 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>We can't find that page</title><link rel="stylesheet" href="{{ asset('css/site.css') }}"></head>
+<body><main class="wrap sec thanks"><a href="{{ url('/') }}"><img src="{{ asset('images/mark.png') }}" alt="Amka Creations" width="69" height="80"></a><h1>We can't find that page</h1><p>It may have sold out or moved.</p><a class="btn" href="{{ url('/') }}">Go to the shop</a></main></body></html>
