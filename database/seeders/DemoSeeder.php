@@ -3,8 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\{Category, InventoryItem, InventoryRequest, Material, Product, Supplier, User, Variant};
-use App\Support\{Inventory, Orders, Production, Stock};
+use App\Support\{Deliveries, Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{Auth, File};
 
 /**
@@ -29,10 +30,22 @@ class DemoSeeder extends Seeder
 
         $shop = Supplier::create(['name' => 'Sample Textiles', 'phone' => '0700 000 001']);
         $tannery = Supplier::create(['name' => 'Sample Tannery', 'phone' => '0700 000 002']);
-        $m = [];
+        $m = $came = [];
         foreach ([['Woven sisal panel', 'pieces', 10, 80, 250, $shop, 'INV-101'], ['Leather, brown', 'sq ft', 20, 120, 180, $tannery, 'INV-207'], ['Lining fabric', 'metres', 15, 40, 220, $shop, 'INV-101'], ['Thread', 'rolls', 5, 4, 150, $shop, 'INV-102'], ['Drawstring cord', 'metres', 10, 80, 30, $shop, 'INV-102'], ['Kitenge fabric', 'metres', 10, 30, 350, $shop, 'INV-103']] as [$n, $u, $low, $q, $c, $s, $ref]) {
             $m[$n] = Material::create(['name' => $n, 'unit' => $u, 'low_stock' => $low]);
-            Stock::add($m[$n], $q, $c, 'received', null, ['supplier_id' => $s->id, 'reference' => $ref, 'received_on' => today()->subDays(12)]);
+            $came[$s->name . '|' . $ref][] = ['type' => 'material', 'id' => $m[$n]->id, 'qty' => $q, 'cost' => $q * $c];
+        }
+        foreach ($came as $k => $lines) {
+            [$from, $ref] = explode('|', $k);
+            // A tiny sample picture stands in for the photo of the invoice
+            $img = imagecreatetruecolor(420, 560);
+            imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255));
+            foreach (["SAMPLE INVOICE", $ref, $from, 'Not a real paper'] as $row => $text) {
+                imagestring($img, 5, 40, 50 + $row * 40, $text, imagecolorallocate($img, 42, 20, 58));
+            }
+            imagepng($img, $tmp = tempnam(sys_get_temp_dir(), 'amka'));
+            Deliveries::receive($lines, today()->subDays(12)->toDateString(), $from, null, $ref === 'INV-103' ? [] : [['kind' => 'invoice', 'number' => $ref, 'file' => new UploadedFile($tmp, 'sample.png', 'image/png', null, true)]]);
+            @unlink($tmp);
         }
 
         $cats = Category::pluck('id', 'name');

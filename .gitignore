@@ -7,3 +7,4 @@
 /database/*.sqlite-*
 .phpunit.result.cache
 /.phpunit.cache
+/storage/framework/testing

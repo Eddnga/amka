@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), root = $('desk'), D = JSON.parse($('deskdata').textContent);
   let mode = 'out', who = null, lines = [], signed = false, first = +root.dataset.start;
   // One number for this visit, so pressing Save twice never counts it twice
-  const token = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => b.toString(16).padStart(2, '0')).join('');
+  const token = onceToken();
   const n = v => String(Math.round(v * 100) / 100);
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const has = (s, q) => String(s || '').toLowerCase().includes(q);

@@ -23,9 +23,8 @@ class MaterialController extends Controller
     {
         return view('admin.material', [
             'material' => $material,
-            'lots' => $material->lots()->with('supplier')->latest('received_on')->latest('id')->take(50)->get(),
+            'lots' => $material->lots()->with('supplier', 'delivery.papers')->latest('received_on')->latest('id')->take(50)->get(),
             'moves' => Movement::whereMorphedTo('item', $material)->with('ref', 'user', 'lot')->latest('id')->take(100)->get(),
-            'suppliers' => Supplier::orderBy('name')->get(),
         ]);
     }
 
@@ -51,21 +50,6 @@ class MaterialController extends Controller
         $material->delete();
 
         return redirect()->route('admin.materials')->with('status', "{$material->name} was removed.");
-    }
-
-    /** A delivery from a supplier */
-    public function receive(Request $request)
-    {
-        $data = $request->validate([
-            'material_id' => ['required', 'exists:materials,id'], 'qty' => ['required', 'numeric', 'gt:0', 'max:9999999'],
-            'total_cost' => ['required', 'numeric', 'min:0', 'max:999999999'], 'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'reference' => ['nullable', 'string', 'max:120'], 'received_on' => ['required', 'date', 'before_or_equal:tomorrow'],
-        ]);
-        $m = Material::findOrFail($data['material_id']);
-        Stock::add($m, (float) $data['qty'], round($data['total_cost'] / $data['qty'], 4), 'received', null,
-            ['supplier_id' => $data['supplier_id'] ?? null, 'reference' => $data['reference'] ?? null, 'received_on' => $data['received_on']]);
-
-        return back()->with('status', qty($data['qty']) . " {$m->unit} of {$m->name} received. In the store now: " . qty($m->stock) . '.');
     }
 
     public function stock(Request $request, Material $material)

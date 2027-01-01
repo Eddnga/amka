@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\{InventoryItem, InventoryMovement, InventoryRequest, InventorySlip, User};
-use App\Support\Inventory;
+use App\Support\{Inventory, Once};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Cache, DB};
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\{Rule, ValidationException};
 
 class InventoryController extends Controller
@@ -32,7 +32,7 @@ class InventoryController extends Controller
             'categories' => InventoryItem::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'requests' => $tab === 'requests' ? (clone $asks)->with('item', 'user')->orderByRaw("case when status = 'waiting' then 0 else 1 end")->latest('id')->paginate(40)->withQueryString() : null,
             'rows' => $tab === 'out' ? $out : ($tab === 'mine' ? Inventory::out(Inventory::holder(auth()->user())) : collect()),
-            'history' => $tab === 'history' ? InventoryMovement::with('item', 'slip', 'user')->latest('id')->paginate(60)->withQueryString() : null,
+            'history' => $tab === 'history' ? InventoryMovement::with('item', 'slip', 'user', 'delivery')->latest('id')->paginate(60)->withQueryString() : null,
             'sum' => [
                 'items' => InventoryItem::where('active', true)->count(), 'low' => InventoryItem::low()->count(),
                 'waiting' => (clone $asks)->where('status', 'waiting')->count(), 'out' => $out->count(), 'late' => $out->where('late', true)->count(),
@@ -46,7 +46,7 @@ class InventoryController extends Controller
         return view('admin.inventory-item', [
             'item' => $item, 'categories' => InventoryItem::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'rows' => Inventory::out()->filter(fn ($r) => $r['item']->id === $item->id),
-            'history' => $item->movements()->with('slip', 'user')->latest('id')->paginate(40),
+            'history' => $item->movements()->with('slip', 'user', 'delivery')->latest('id')->paginate(40),
         ]);
     }
 
@@ -75,14 +75,6 @@ class InventoryController extends Controller
         $item->update($data);
 
         return back()->with('status', 'Saved.');
-    }
-
-    public function receive(Request $request, InventoryItem $item)
-    {
-        $d = $request->validate(['qty' => ['required', 'numeric', 'gt:0', 'max:9999999'], 'reference' => ['nullable', 'string', 'max:120']]);
-        Inventory::receive($item, (float) $d['qty'], $d['reference'] ?? null);
-
-        return back()->with('status', "{$item->name}: {$item->refresh()->amount()} in the store now.");
     }
 
     public function count(Request $request, InventoryItem $item)
@@ -150,27 +142,11 @@ class InventoryController extends Controller
             'phone' => ['nullable', 'string', 'max:40'], 'note' => ['nullable', 'string', 'max:300'], 'signature' => ['nullable', 'string', 'max:300000'],
             'lines' => ['required', 'array', 'min:1', 'max:60'], 'lines.*.id' => ['required', 'integer', 'distinct'], 'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:99999'], 'lines.*.due' => ['nullable', 'date', 'after_or_equal:today'],
         ], ['name.required_without' => 'Say who it is.', 'lines.required' => 'Add at least one item.', 'lines.*.due.after_or_equal' => 'The due date has already passed.']);
-        $slip = isset($d['token']) ? $this->once($d['token'], $d) : Inventory::desk($d['direction'], $d, $d['lines']);
+        $slip = InventorySlip::findOrFail(Once::run($d['token'] ?? null, fn () => Inventory::desk($d['direction'], $d, $d['lines'])->id));
 
         return $request->expectsJson()
             ? response()->json(['go' => route('admin.inventory.desk', ['done' => $slip->number])])
             : back()->with('status', "{$slip->number} saved.");
-    }
-
-    /** The same visit sent twice (double tap, lost answer) gives back the first slip instead of counting again */
-    private function once(string $token, array $d): InventorySlip
-    {
-        $key = 'desk:' . auth()->id() . ':' . $token;
-
-        return Cache::lock($key . ':lock', 30)->block(15, function () use ($key, $d) {
-            if ($slip = InventorySlip::find(Cache::get($key))) {
-                return $slip;
-            }
-            $slip = Inventory::desk($d['direction'], $d, $d['lines']);
-            Cache::put($key, $slip->id, now()->addDay());
-
-            return $slip;
-        });
     }
 
     public function slip(InventorySlip $slip)

@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\{InventoryItem, InventoryMovement, InventoryRequest, InventorySlip, User};
+use App\Models\{Delivery, InventoryItem, InventoryMovement, InventoryRequest, InventorySlip, User};
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,11 +23,14 @@ class Inventory
         return ($user ?? auth()->user())->can_do('store', 'production');
     }
 
-    public static function receive(InventoryItem $item, float $qty, ?string $reference = null, ?string $note = null): void
+    public static function receive(InventoryItem $item, float $qty, ?string $reference = null, ?string $note = null, ?Delivery $delivery = null, ?float $cost = null): void
     {
-        DB::transaction(function () use ($item, $qty, $reference, $note) {
+        DB::transaction(function () use ($item, $qty, $reference, $note, $delivery, $cost) {
             self::lock([$item->id]);
-            self::move($item, 'received', $qty, ['reference' => $reference, 'note' => $note]);
+            self::move($item, 'received', $qty, ['reference' => $reference, 'note' => $note, 'delivery_id' => $delivery?->id, 'cost' => $cost]);
+            if ($cost > 0) {
+                $item->update(['unit_cost' => round($cost / $qty, 2)]);    // the latest price
+            }
         }, 10);
     }
 

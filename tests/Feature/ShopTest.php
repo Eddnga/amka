@@ -40,12 +40,13 @@ class ShopTest extends TestCase
 
     public function test_one_piece_can_be_followed_from_raw_material_to_customer(): void
     {
+        \Illuminate\Support\Facades\Storage::fake('local');
         $this->as('admin');
         $v = $this->product();
         $s = Supplier::create(['name' => 'Leather House']);
         $m = Material::create(['name' => 'Leather', 'unit' => 'sq ft', 'low_stock' => 1]);
         foreach ([[10, 1000, 'INV-1', '2026-12-01'], [10, 2000, 'INV-2', '2026-12-10']] as [$q, $c, $ref, $d]) {
-            $this->post(route('admin.materials.receive'), ['material_id' => $m->id, 'qty' => $q, 'total_cost' => $c, 'supplier_id' => $s->id, 'reference' => $ref, 'received_on' => $d])->assertSessionHasNoErrors();
+            $this->post(route('admin.deliveries.store'), ['supplier' => $s->name, 'received_on' => $d, 'lines' => [['key' => "material-{$m->id}", 'qty' => $q, 'cost' => $c]], 'papers' => [['kind' => 'invoice', 'number' => $ref, 'file' => UploadedFile::fake()->image('i.jpg')]]])->assertSessionHasNoErrors();
         }
         $v->product->recipe()->create(['material_id' => $m->id, 'qty' => 2.5]);
 

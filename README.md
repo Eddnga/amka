@@ -8,6 +8,7 @@ Laravel 13, PHP 8.3 or newer, MySQL (or SQLite). Runs at https://amka.therebirth
 - **Production**: materials and suppliers → recipe → batch → stages → quality → finished stock, with real cost per piece
 - **Trace**: type an order, batch or invoice number to follow a piece from raw material to customer
 - **Inventory**: tools, equipment and supplies. The team asks for items, the store desk logs who takes and returns them with a signature and a printable slip, and late returns show on the first screen. Raw materials and finished products keep their own stock under Production
+- **Deliveries**: several items or materials received together, with the delivery note, invoice and receipt as photos or PDFs. The papers are private (`storage/app/private/papers`), and deliveries without papers are easy to find
 - **Reports, Shop content, People** (admin, production, cashier, storekeeper, editor)
 - **Editor**: changes the shop's words and pictures, and product descriptions and photos. Never prices, stock, recipes, or where orders go
 
@@ -35,5 +36,5 @@ Tests: `vendor/bin/phpunit`
 ## Where things are
 
 - `app/Support/Stock.php`: the only place stock changes. Everything is a lot (a delivery or a finished batch), used oldest first.
-- `app/Support/Production.php`: what happens to a batch. `app/Support/Orders.php`: orders and POS sales. `app/Support/Inventory.php`: every change in the store.
+- `app/Support/Production.php`: what happens to a batch. `app/Support/Orders.php`: orders and POS sales. `app/Support/Inventory.php`: every change in the store. `app/Support/Deliveries.php`: receiving goods and their papers.
 - `app/Support/Content.php`: every text and setting in Shop content. Add a line there and it appears in the dashboard.

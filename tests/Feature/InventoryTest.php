@@ -40,7 +40,7 @@ class InventoryTest extends TestCase
         $this->post(route('admin.inventory.store'), ['name' => 'Needles', 'code' => 'N1', 'unit' => 'packets', 'quantity' => 5, 'low_level' => 4])->assertSessionHasNoErrors();
         $this->post(route('admin.inventory.store'), ['name' => 'Other', 'code' => 'N1', 'unit' => 'pcs'])->assertSessionHasErrors('code');
         $i = InventoryItem::first();
-        $this->post(route('admin.inventory.receive', $i), ['qty' => 2.5, 'reference' => 'DN-9'])->assertSessionHasNoErrors();
+        $this->post(route('admin.deliveries.store'), ['received_on' => today()->toDateString(), 'lines' => [['key' => "item-{$i->id}", 'qty' => 2.5]]])->assertSessionHasNoErrors();
         $this->post(route('admin.inventory.count', $i), ['counted' => 3])->assertSessionHasErrors('why');
         $this->post(route('admin.inventory.count', $i), ['counted' => 3, 'why' => 'Lost'])->assertSessionHasNoErrors();
         $this->post(route('admin.inventory.count', $i), ['counted' => 3, 'why' => 'Again'])->assertSessionHasErrors('counted');
@@ -104,7 +104,7 @@ class InventoryTest extends TestCase
         $keeper = $this->as('store');
         $i = $this->item();
         $cashier = $this->as('cashier');
-        $this->get(route('admin.inventory'))->assertOk()->assertSee('Ask for it')->assertDontSee('Receive');
+        $this->get(route('admin.inventory'))->assertOk()->assertSee('Ask for it')->assertDontSee('Give out');
         foreach ([2, 1] as $q) {
             $this->post(route('admin.inventory.ask', $i), ['qty' => $q, 'reason' => 'For the market'])->assertSessionHasNoErrors();
         }

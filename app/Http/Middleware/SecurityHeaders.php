@@ -23,7 +23,9 @@ class SecurityHeaders
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         $h->set('Cross-Origin-Opener-Policy', 'same-origin');
-        $h->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://wa.me https://api.whatsapp.com");
+        // Some browsers open a PDF as an "object", so that rule is left out for PDF files only
+        $object = $h->get('Content-Type') === 'application/pdf' ? '' : " object-src 'none';";
+        $h->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self';{$object} form-action 'self' https://wa.me https://api.whatsapp.com");
         $h->remove('X-Powered-By');
 
         if (app()->isProduction() && $request->isSecure()) {

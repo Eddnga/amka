@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{ShopController, CheckoutController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, CategoryController, ContentController, DashboardController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, CategoryController, ContentController, DashboardController, DeliveryController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -42,7 +42,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::post('items', 'store')->name('.store');
                 Route::get('items/{item}', 'show')->name('.item');
                 Route::put('items/{item}', 'update')->name('.update');
-                Route::post('items/{item}/receive', 'receive')->name('.receive');
                 Route::post('items/{item}/count', 'count')->name('.count');
                 Route::post('requests/{ask}/give', 'give')->name('.give');
                 Route::post('requests/{ask}/decline', 'decline')->name('.decline');
@@ -79,8 +78,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('materials/{material}', [MaterialController::class, 'show'])->name('materials.show');
             Route::put('materials/{material}', [MaterialController::class, 'update'])->name('materials.update');
             Route::delete('materials/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
-            Route::post('materials/receive', [MaterialController::class, 'receive'])->name('materials.receive');
             Route::post('materials/{material}/stock', [MaterialController::class, 'stock'])->name('materials.stock');
+            Route::controller(DeliveryController::class)->prefix('deliveries')->name('deliveries')->group(function () {
+                Route::get('/', 'index');
+                Route::get('new', 'create')->name('.create');
+                Route::post('/', 'store')->name('.store');
+                Route::get('papers/{paper}', 'paper')->name('.paper');
+                Route::delete('papers/{paper}', 'removePaper')->name('.unpaper')->middleware('role:admin');
+                Route::get('{delivery:number}', 'show')->name('.show');
+                Route::post('{delivery:number}/papers', 'addPaper')->name('.addpaper');
+            });
             Route::post('suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
             Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
         });

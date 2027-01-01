@@ -28,7 +28,7 @@ class TraceController extends Controller
             } elseif ($batch = Batch::where('code', $q)->orWhere('code', sprintf('B-%04d', (int) $q))->first()) {
                 $found = "Batch {$batch->code}";
                 $batches = Batch::whereKey($batch->id)->get();
-            } elseif (($lots = Lot::where('item_type', 'material')->where('reference', $q)->pluck('id'))->isNotEmpty()) {
+            } elseif (($lots = Lot::where('item_type', 'material')->where(fn ($w) => $w->where('reference', $q)->orWhereHas('delivery', fn ($d) => $d->where('number', $q)->orWhereHas('papers', fn ($p) => $p->where('number', $q))))->pluck('id'))->isNotEmpty()) {
                 $found = "Delivery {$q}";
                 $batches = Batch::findMany(Movement::whereIn('lot_id', $lots)->where('ref_type', 'batch')->pluck('ref_id')->unique());
             }
@@ -36,7 +36,7 @@ class TraceController extends Controller
 
         $trails = $batches->load('variant.product', 'events.user', 'lot')->map(fn ($b) => [
             'batch' => $b,
-            'materials' => $b->movements()->where('item_type', 'material')->with('item', 'lot.supplier')->get()->groupBy('lot_id')
+            'materials' => $b->movements()->where('item_type', 'material')->with('item', 'lot.supplier', 'lot.delivery')->get()->groupBy('lot_id')
                 ->map(fn ($r) => ['name' => $r->first()->item->name, 'unit' => $r->first()->item->unit, 'qty' => -$r->sum('qty'), 'lot' => $r->first()->lot])->filter(fn ($m) => $m['qty'] > 0),
             'orders' => $b->lot ? Movement::where('lot_id', $b->lot->id)->where('ref_type', 'order')->with('ref')->get()->groupBy('ref_id')
                 ->map(fn ($r) => ['order' => $r->first()->ref, 'qty' => -$r->sum('qty')])->filter(fn ($s) => $s['qty'] > 0) : collect(),
