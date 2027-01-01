@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Notification as Notify;
 class SafeMail
 {
     public static bool $lastFailed = false;
+    public static ?string $why = null;
 
     /**
      * Send after the page has answered, so the person isn't kept waiting on the mail server.
@@ -37,6 +38,7 @@ class SafeMail
         } catch (\Throwable $e) {
             report($e);
             self::$lastFailed = true;
+            self::$why = $e->getMessage();
 
             return false;
         }

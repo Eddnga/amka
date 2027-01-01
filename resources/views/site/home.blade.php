@@ -1,6 +1,6 @@
 @extends('site.layout')
 @push('head')
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Store', 'name' => $c->shop_name, 'url' => route('home'), 'logo' => asset('images/logo.png'), 'image' => $c->image('share_image'), 'telephone' => $c->phone, 'email' => $c->contact_email, 'parentOrganization' => ['@type' => 'NGO', 'name' => 'Rebirth of a Queen', 'url' => $c->main_site]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Store', 'name' => $c->shop_name, 'url' => route('home'), 'logo' => $c->image('logo_full'), 'image' => $c->image('share_image'), 'telephone' => $c->phone, 'email' => $c->contact_email, 'parentOrganization' => ['@type' => 'NGO', 'name' => 'Rebirth of a Queen', 'url' => $c->main_site]] + array_filter(['sameAs' => array_values($c->socials()), 'openingHours' => $c->hoursForSchema(), 'hasMap' => $c->map_link, 'address' => $c->place() ? array_filter(['@type' => 'PostalAddress', 'streetAddress' => $c->street_address, 'addressLocality' => $c->city, 'addressCountry' => $c->country]) : null]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 @section('content')
 <section class="hero"><div class="wrap">

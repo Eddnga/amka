@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.home'));
         $middleware->alias(['role' => \App\Http\Middleware\Role::class]);
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append([\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\CountVisit::class]);
         // The domain runs through Cloudflare (https://www.cloudflare.com/ips). Only its servers are believed when they say
         // who the visitor is; otherwise every customer would look like one person and share one order limit.
         $middleware->trustProxies(at: ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20',

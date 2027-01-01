@@ -12,18 +12,21 @@
 <meta property="og:image" content="@yield('image', $c->image('share_image'))">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+@if ($code = $c->code('google_verification'))<meta name="google-site-verification" content="{{ $code }}">@endif
+@if ($code = $c->code('bing_verification'))<meta name="msvalidate.01" content="{{ $code }}">@endif
 <meta name="theme-color" content="#8042a3">
-<link rel="icon" href="{{ asset('images/icon-512.png') }}"><link rel="apple-touch-icon" href="{{ asset('images/icon-512.png') }}">
+<link rel="icon" href="{{ $c->image('site_icon') }}"><link rel="apple-touch-icon" href="{{ $c->image('site_icon') }}">
 <link rel="preload" href="{{ asset('fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
 @stack('head')
+@if (($ga = $c->gaId()) && ! auth()->check())<script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json($ga));</script>@endif
 </head>
 @php $ico = fn ($n, $z = 22) => \App\Support\Icons::admin($n, $z); @endphp
 <body @yield('body')>
 <a class="skip" href="#main">Skip to content</a>
 <div class="strip"><div class="wrap"><span>{{ $c->strip_text }}</span><span>@if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif</span></div></div>
 <header class="top"><div class="wrap">
-    <a class="brand" href="{{ route('home') }}"><img src="{{ asset('images/mark.png') }}" alt="" width="43" height="50">{{ $c->shop_name }}</a>
+    <a class="brand" href="{{ route('home') }}"><img src="{{ $c->image('logo_mark') }}" alt="" width="43" height="50">{{ $c->shop_name }}</a>
     <form class="find" action="{{ route('shop') }}" role="search"><input type="search" name="q" value="{{ request()->routeIs('shop') ? request('q') : '' }}" placeholder="Search bags, belts, aprons" aria-label="Search products" maxlength="80"><button aria-label="Search">{!! $ico('search') !!}</button></form>
     <div class="tools">
         <a class="ic saved" href="{{ route('saved') }}" data-saved="{{ route('saved') }}" aria-label="Saved">{!! $ico('heart') !!}<span>Saved</span><b data-count="saved" hidden></b></a>
@@ -45,10 +48,10 @@
 <div class="roll" aria-hidden="true"><div>@for ($i = 0; $i < 4; $i++)<span>@if ($c->scroll_1)<b>{{ $c->scroll_1 }}</b>{!! $star !!}@endif @if ($c->scroll_2)<em>{{ $c->scroll_2 }}</em>{!! $star !!}@endif</span>@endfor</div></div>
 @endif
 <div class="wrap"><div class="in">
-    <div><img src="{{ asset('images/logo-teal.png') }}" alt="{{ $c->shop_name }}" width="132" height="132" loading="lazy"></div>
+    <div><img src="{{ $c->image('logo_footer') }}" alt="{{ $c->shop_name }}" width="132" height="132" loading="lazy"></div>
     <div><h2>Shop</h2><a href="{{ route('shop') }}">All products</a>@foreach ($navCategories->take(5) as $n)<a href="{{ route('shop', ['category' => $n->slug]) }}">{{ $n->name }}</a>@endforeach</div>
     <div><h2>About</h2><a href="{{ route('home') }}#story">Our story</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#answers">Quick answers</a>@if ($hasBlog)<a href="{{ route('blog') }}">Blog</a>@endif @if ($c->main_site)<a href="{{ $c->main_site }}">Rebirth of a Queen</a>@endif</div>
-    <div><h2>Talk to us</h2>@if ($c->whatsappUrl())<a href="{{ $c->whatsappUrl() }}">WhatsApp</a>@endif @if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif @foreach ($c->socials() as $name => $url)<a href="{{ $url }}" rel="noopener">{{ $name }}</a>@endforeach</div>
+    <div><h2>Talk to us</h2>@if ($c->whatsappUrl())<a href="{{ $c->whatsappUrl() }}">WhatsApp</a>@endif @if ($c->telUrl())<a href="{{ $c->telUrl() }}">{{ $c->phone }}</a>@endif @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif @foreach ($c->socials() as $name => $url)<a href="{{ $url }}" rel="noopener">{{ $name }}</a>@endforeach @if ($c->place())<p>@if ($c->map_link)<a href="{{ $c->map_link }}" rel="noopener">{{ $c->place() }}</a>@else{{ $c->place() }}@endif</p>@endif @foreach ($c->hours() as $h)<p>{{ $h }}</p>@endforeach @if ($c->google_review_url)<a href="{{ $c->google_review_url }}" rel="noopener">Review us on Google</a>@endif</div>
 </div><small>© {{ date('Y') }} {{ $c->shop_name }}, a social enterprise of Rebirth of a Queen.</small></div></footer>
 <nav class="tabbar" aria-label="Quick menu">
     <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>{!! $ico('home') !!}Home</a>

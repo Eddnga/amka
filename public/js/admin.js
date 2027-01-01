@@ -80,3 +80,6 @@ async function sendForm(f) {
     popSaved(); location.assign(to.go);
   } catch (e) { oops.textContent = e.message; oops.hidden = false; oops.scrollIntoView({ block: 'nearest' }); b.disabled = false; b.textContent = was; }
 }
+
+// On a phone the tabs slide sideways: show the one that is open
+document.querySelectorAll('.tabs [aria-current]').forEach(a => { const t = a.parentElement; t.scrollLeft = a.offsetLeft - t.offsetLeft - 16; });

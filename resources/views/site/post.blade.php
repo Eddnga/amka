@@ -5,7 +5,7 @@
 @section('image', $share)
 @push('head')
 @unless ($post->isLive())<meta name="robots" content="noindex">@endunless
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post->title, 'description' => $post->summary(), 'image' => $share, 'datePublished' => $post->goes_live_at?->toAtomString(), 'dateModified' => $post->updated_at->toAtomString(), 'author' => ['@type' => $post->byline ? 'Person' : 'Organization', 'name' => $by], 'publisher' => ['@type' => 'Organization', 'name' => $c->shop_name, 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]], 'mainEntityOfPage' => route('blog.post', $post)], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post->title, 'description' => $post->summary(), 'image' => $share, 'datePublished' => $post->goes_live_at?->toAtomString(), 'dateModified' => $post->updated_at->toAtomString(), 'author' => ['@type' => $post->byline ? 'Person' : 'Organization', 'name' => $by], 'publisher' => ['@type' => 'Organization', 'name' => $c->shop_name, 'logo' => ['@type' => 'ImageObject', 'url' => $c->image('logo_full')]], 'mainEntityOfPage' => route('blog.post', $post)], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 @section('content')
 @unless ($post->isLive())<div class="note bad"><div class="wrap">Only staff can see this page. {{ $post->live ? 'It goes on the site on ' . $post->goes_live_at->format('j F Y') . '.' : 'It is a draft.' }}</div></div>@endunless

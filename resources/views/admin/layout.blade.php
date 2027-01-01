@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title') · {{ $c->shop_name }}</title>
-<link rel="icon" href="{{ asset('images/icon-512.png') }}">
+<link rel="icon" href="{{ $c->image('site_icon') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
 @stack('head')</head>
 @php $limits = \App\Support\Media::limits(); @endphp
@@ -16,7 +16,7 @@
         'Make' => [['admin.batches', 'Production', 'bolt', ['production']], ['admin.materials', 'Materials', 'layers', ['production', 'store']], ['admin.trace', 'Trace', 'search', ['production']]],
         'Store' => [['admin.inventory', 'Inventory', 'briefcase', []], ['admin.deliveries', 'Deliveries', 'truck', ['store', 'production']], ['admin.inventory.desk', 'Store desk', 'pen', ['store', 'production'], 1]],
         'Shop' => [['admin.products.index', 'Products', 'box', ['production', 'editor']], ['admin.content', 'Shop content', 'type', ['editor']], ['admin.blog', 'Blog', 'edit', ['editor']]],
-        'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.users', 'People', 'users', ['admin']]],
+        'Manage' => [['admin.reports', 'Reports', 'chart', ['admin']], ['admin.insights', 'Visitor insights', 'globe', ['admin']], ['admin.users', 'People', 'users', ['admin']], ['admin.settings', 'Site settings', 'settings', ['admin']]],
     ];
     $nav = array_filter(array_map(fn ($g) => array_filter($g, fn ($i) => ! $i[3] || $u->can_do(...$i[3])), $nav));
     $asks = $u->can_do('store', 'production') ? \App\Models\InventoryRequest::where('status', 'waiting')->count() : 0;
@@ -25,7 +25,7 @@
 @endphp
 <div class="app">
 <aside class="side" id="side">
-    <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('images/mark.png') }}" alt="">{{ $c->shop_name }}</a>
+    <a class="logo" href="{{ route('admin.home') }}"><img src="{{ $c->image('logo_mark') }}" alt="">{{ $c->shop_name }}</a>
     @foreach ($nav as $group => $links)
         @if ($group)<h2>{{ $group }}</h2>@endif
         @foreach ($links as $l)@php [$r, $label, $icon] = $l; @endphp

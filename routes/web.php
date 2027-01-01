@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{BlogController as SiteBlogController, CheckoutController, ShopController};
-use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SupplierController, TraceController, UserController};
+use App\Http\Controllers\Admin\{AuthController, BatchController, BlogController, CategoryController, ContentController, DashboardController, DeliveryController, InsightController, InventoryController, MaterialController, OrderController, PosController, ProductController, ReportController, SettingsController, SupplierController, TraceController, UserController};
 use Illuminate\Support\Facades\Route;
 
 /* The shop */
@@ -121,6 +121,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('role:admin')->group(function () {
             Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+            Route::get('insights', [InsightController::class, 'index'])->name('insights');
+            Route::post('insights/locate', [InsightController::class, 'locate'])->name('insights.locate');
+            Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
+            Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
+            Route::post('settings/test-mail', [SettingsController::class, 'testMail'])->name('settings.testmail')->middleware('throttle:6,1');
             Route::get('reports', [ReportController::class, 'index'])->name('reports');
             Route::get('reports/sales.csv', [ReportController::class, 'csv'])->name('reports.csv');
             Route::get('people', [UserController::class, 'index'])->name('users');

@@ -218,10 +218,11 @@ class ShopTest extends TestCase
     {
         $this->as('admin');
         $this->get(route('admin.content'))->assertOk();
-        $this->post(route('admin.content.update'), ['hero_title' => 'New headline', 'whatsapp' => '0712345678', 'custom_text' => ''])->assertSessionHasNoErrors();
+        $this->post(route('admin.content.update'), ['hero_title' => 'New headline', 'custom_text' => ''])->assertSessionHasNoErrors();
+        $this->post(route('admin.settings.update'), ['section' => 'Orders and contact', 'whatsapp' => '0712345678'])->assertSessionHasNoErrors();
         $this->get(route('home'))->assertSee('New headline')->assertSee('wa.me/254712345678');
         $this->assertSame('', Content::get('custom_text'));
-        $this->post(route('admin.content.update'), ['main_site' => 'javascript:alert(1)'])->assertSessionHasErrors('main_site');
+        $this->post(route('admin.settings.update'), ['section' => 'Shop details', 'main_site' => 'javascript:alert(1)'])->assertSessionHasErrors('main_site');
     }
 
     public function test_people_only_reach_what_their_role_allows(): void

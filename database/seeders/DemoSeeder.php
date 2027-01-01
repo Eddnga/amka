@@ -6,7 +6,7 @@ use App\Models\{Category, InventoryItem, InventoryRequest, Material, Product, Su
 use App\Support\{Deliveries, Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\{Auth, File};
+use Illuminate\Support\Facades\{Auth, DB, File};
 
 /**
  * Made-up products, prices, suppliers and orders, for trying the system on your own PC:
@@ -113,6 +113,32 @@ class DemoSeeder extends Seeder
         $desk(['name' => 'Sample Trainee', 'phone' => '0700 000 005'], 'Measuring tape', 1, today()->subDays(2)->toDateString());
         $desk(['person_id' => $maker->id], 'Gift bags, white', 40);
         InventoryRequest::create(['item_id' => $it['Receipt rolls']->id, 'quantity' => 2, 'user_id' => User::where('role', 'cashier')->value('id'), 'reason' => 'The POS printer is almost out']);
+        // Made-up visits, so Visitor insights has something to show
+        $seen = [];
+        foreach (range(0, 29) as $d) {
+            foreach (range(1, 6 + (29 - $d) % 7 + intdiv(29 - $d, 6)) as $i) {
+                $at = now()->subDays($d)->setTime(0, 0)->addMinutes(($i * 97 + $d * 31) % 1380);
+                if ($at->isFuture()) {
+                    $at = now()->subMinutes($i);
+                }
+                $who = ['visitor' => substr(md5("$d-$i"), 0, 16), 'device' => $i % 4 ? 'Phone' : 'Computer', 'browser' => ['Chrome', 'Chrome', 'Safari', 'Opera', 'Samsung Internet'][$i % 5], 'referrer' => [null, null, 'instagram.com', 'google.com', 'therebirthofaqueen.com', 'facebook.com'][($i + $d) % 6]]
+                    + [['country' => 'Kenya', 'country_code' => 'KE', 'city' => 'Nairobi'], ['country' => 'Kenya', 'country_code' => 'KE', 'city' => 'Mombasa'], ['country' => 'Kenya', 'country_code' => 'KE', 'city' => 'Nairobi'], ['country' => 'Uganda', 'country_code' => 'UG', 'city' => 'Kampala'], ['country' => 'United States', 'country_code' => 'US', 'city' => 'New York']][($i * 3 + $d) % 5];
+                $seen[] = $who + ['path' => '/', 'title' => 'Amka Creations', 'product_id' => null, 'created_at' => $at];
+                if ($i % 3) {
+                    $x = $p[($i + $d) % count($p)];
+                    $seen[] = $who + ['path' => '/product/' . $x->slug, 'title' => $x->name, 'product_id' => $x->id, 'created_at' => $at];
+                }
+                if ($i % 5 === 1) {
+                    $seen[] = $who + ['path' => '/basket', 'title' => 'Basket', 'product_id' => null, 'created_at' => $at];
+                }
+                if ($i % 9 === 1) {
+                    $seen[] = $who + ['path' => '/order', 'title' => 'Order sent', 'product_id' => null, 'created_at' => $at];
+                }
+            }
+        }
+        foreach (array_chunk($seen, 100) as $rows) {
+            DB::table('page_views')->insert($rows);
+        }
         $this->call(BlogSeeder::class);
         Auth::logout();
     }

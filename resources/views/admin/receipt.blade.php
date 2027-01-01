@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Receipt {{ $order->number }}</title>
 <style>@page{size:80mm auto;margin:3mm}body{font:13px/1.45 Arial,sans-serif;color:#000;width:72mm;margin:12px auto}img{width:26mm;display:block;margin:0 auto 6px;filter:grayscale(1) contrast(3)}p{margin:0}.c{text-align:center}.l{display:flex;justify-content:space-between;gap:8px;padding:2px 0}hr{border:0;border-top:1px dashed #000;margin:7px 0}.t{font-size:17px;font-weight:bold}button{font:16px Arial;padding:12px 20px;width:100%;margin-bottom:14px}@media print{button{display:none}body{margin:0}}</style></head>
 <body><button onclick="print()">Print</button>
-<img src="{{ asset('images/logo.png') }}" alt="{{ $c->shop_name }}">
+<img src="{{ $c->image('logo_full') }}" alt="{{ $c->shop_name }}">
 <p class="c">{{ $c->phone }}<br>{{ request()->getHost() }}</p><hr>
 <p>Receipt: {{ $order->number }}<br>{{ $order->created_at->format('j M Y H:i') }}@if ($order->user)<br>Served by: {{ \Illuminate\Support\Str::before($order->user->name, ' ') }}@endif @if ($order->customer)<br>Customer: {{ $order->customer }}@endif</p>
 @if ($order->status === 'cancelled')<p class="c t">CANCELLED</p>@endif<hr>
