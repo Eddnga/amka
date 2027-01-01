@@ -30,6 +30,7 @@ Shop: http://127.0.0.1:8000, dashboard: http://127.0.0.1:8000/admin
 To start again with fresh sample data: `php artisan migrate:fresh`, then `php artisan db:seed --class=DemoSeeder`.
 
 Sample sign-ins: admin@demo.test, production@demo.test, cashier@demo.test, store@demo.test, editor@demo.test, password `demo-password`.
+To add only two sample blog posts to what you already have: `php artisan db:seed --class=BlogSeeder`.
 The sample data refuses to load when APP_ENV=production.
 
 Tests: `vendor/bin/phpunit`

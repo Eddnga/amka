@@ -55,6 +55,19 @@ class BlogTest extends TestCase
         $this->assertSame(0, Post::count());
     }
 
+    public function test_sample_posts_are_added_once(): void
+    {
+        $this->seed(\Database\Seeders\BlogSeeder::class);
+        $this->seed(\Database\Seeders\BlogSeeder::class);
+        $this->assertSame(2, Post::live()->count());
+        $this->get(route('home'))->assertOk()->assertSee(route('blog'))->assertSee('Caring for your leather');
+        foreach (Post::all() as $p) {
+            $this->assertSame($p->body, Html::clean($p->body));
+            $this->get(route('blog.post', $p))->assertOk();
+            Media::delete($p->photo);
+        }
+    }
+
     public function test_only_editors_and_admins_write(): void
     {
         foreach (['cashier', 'store', 'production'] as $r) {

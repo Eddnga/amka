@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Category, InventoryItem, InventoryRequest, Material, Post, Product, Supplier, User, Variant};
+use App\Models\{Category, InventoryItem, InventoryRequest, Material, Product, Supplier, User, Variant};
 use App\Support\{Deliveries, Inventory, Orders, Production, Stock};
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
@@ -113,13 +113,7 @@ class DemoSeeder extends Seeder
         $desk(['name' => 'Sample Trainee', 'phone' => '0700 000 005'], 'Measuring tape', 1, today()->subDays(2)->toDateString());
         $desk(['person_id' => $maker->id], 'Gift bags, white', 40);
         InventoryRequest::create(['item_id' => $it['Receipt rolls']->id, 'quantity' => 2, 'user_id' => User::where('role', 'cashier')->value('id'), 'reason' => 'The POS printer is almost out']);
-        File::ensureDirectoryExists(public_path('uploads/blog'));
-        foreach ([['How a basket tote is made', 'bags.jpg', 'From a sisal panel to a finished bag, in four steps.', '<p>Every basket tote starts as a woven sisal panel and passes through four pairs of hands.</p><h2>1. Cutting</h2><p>The leather is marked with a pattern and cut by hand, so very little is wasted.</p><h2>2. Making</h2><p>Handles and trim are stitched on, then the lining goes in.</p><blockquote>A straight seam is patience you can see.</blockquote><h2>3. Finishing</h2><ul><li>Edges are smoothed and waxed</li><li>The cord is threaded</li><li>Loose ends are trimmed</li></ul><h2>4. Quality check</h2><p>Each bag is filled, lifted and looked over before it reaches the shop.</p><p>This is a sample post.</p>', 2, true],
-            ['Caring for your leather', 'hand.jpg', 'Three small habits that keep a bag good for years.', '<p>Wipe it with a dry cloth, keep it out of strong sun, and feed the leather twice a year.</p><p>This is a sample post.</p>', 9, true],
-            ['A new class starts sewing', 'sewing.jpg', null, '<p>Write about the new class here.</p><p>This is a sample draft.</p>', 0, false]] as $n => [$title, $pic, $intro, $body, $days, $live]) {
-            File::copy(public_path("images/{$pic}"), public_path($to = "uploads/blog/sample-{$n}.jpg"));
-            (new Post(['title' => $title, 'intro' => $intro, 'body' => $body, 'photo' => $to, 'live' => $live, 'goes_live_at' => now()->subDays($days), 'user_id' => User::where('role', 'editor')->value('id')]))->forceFill(['slug' => Post::uniqueSlug($title)])->save();
-        }
+        $this->call(BlogSeeder::class);
         Auth::logout();
     }
 }
