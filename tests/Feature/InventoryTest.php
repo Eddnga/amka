@@ -163,4 +163,12 @@ class InventoryTest extends TestCase
             $this->log('out', ['name' => 'Me'], [['id' => $i->id, 'qty' => 1]])->assertForbidden();
         }
     }
+
+    public function test_sqlite_never_needs_a_temp_folder(): void
+    {
+        if (\DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('Only for SQLite.');
+        }
+        $this->assertSame(2, (int) \DB::selectOne('pragma temp_store')->temp_store);   // 2 = memory
+    }
 }

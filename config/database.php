@@ -42,6 +42,9 @@ return [
             'journal_mode' => 'wal',
             'synchronous' => 'normal',
             'transaction_mode' => 'IMMEDIATE',
+            // Keep working files in memory. On Windows, artisan serve can run without a usable temp folder,
+            // and a long save then stops with "unable to open database file".
+            'pragmas' => ['temp_store' => 'MEMORY'],
         ],
 
         'mysql' => [
